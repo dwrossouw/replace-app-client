@@ -18,7 +18,7 @@ function AuthWrapper(props) {
       // There is no session to verify, so finish authentication in the logged-out state.
       setLoggedUser(null);
       setIsAuthenticating(false);
-      return;
+      return false;
     }
 
     try {
@@ -26,6 +26,7 @@ function AuthWrapper(props) {
       const response = await service.get("/auth/verify");
       console.log("Token valid", response.data);
       setLoggedUser(response.data);
+      return true;
     } catch (error) {
       // Invalid or expired tokens do not represent an authenticated user.
       console.log("Token not valid", error);
@@ -34,6 +35,7 @@ function AuthWrapper(props) {
       if (error.response?.status === 401) {
         localStorage.removeItem("authToken");
       }
+      return false;
     } finally {
       setIsAuthenticating(false);
     }

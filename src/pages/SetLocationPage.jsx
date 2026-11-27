@@ -1,13 +1,20 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import ClickMarker from "../components/ClickMarker";
 import RecenterMap from "../components/RecenterMap";
+import service from "../services/index.services";
+import { AuthContext } from "../context/auth.context";
+import { useNavigate } from "react-router-dom";
 
 function SetLocationPage() {
   const [center, setCenter] = useState([38.72528, -9.15]);
   const [selectedPosition, setSelectedPosition] = useState(null);
   const [isLocating, setIsLocating] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [neighbourhood, setNeighbourhood] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { authenticateUser } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const handleCurrentLocation = () => {
     setErrorMessage(null);
@@ -65,13 +72,55 @@ function SetLocationPage() {
     );
   };
 
+  const handleSubmitLocation = async (e) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!selectedPosition) {
+      setErrorMessage("Please select your location on the map.");
+      return;
+    }
+
+    if (!neighbourhood.trim()) {
+      setErrorMessage("Please provide your neighbourhood.");
+      return;
+    }
+
+    const body = {
+      neighbourhood: neighbourhood.trim(),
+      location: {
+        type: "Point",
+        coordinates: [selectedPosition[1], selectedPosition[0]],
+      },
+    };
+    try {
+      setIsSubmitting(true);
+      await service.patch("/users/me/location", body);
+
+      const isAuthenticated = await authenticateUser();
+
+      if (isAuthenticated) {
+        navigate("/explore", { replace: true });
+      } else {
+        setErrorMessage("Location saved, but unable to verify your session.");
+      }
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Unable to save your location. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div>
       <h1>Set Location Page</h1>
       <button
         type="button"
         onClick={handleCurrentLocation}
-        disabled={isLocating}
+        disabled={isLocating || isSubmitting}
       >
         {isLocating ? "Finding your location..." : "Use my current location"}
       </button>
@@ -91,6 +140,20 @@ function SetLocationPage() {
         )}
         <RecenterMap position={center} />
       </MapContainer>
+      <form onSubmit={handleSubmitLocation}>
+        <label htmlFor="neighbourhood">Your neighbourhood</label>
+        <input
+          type="text"
+          id="neighbourhood"
+          name="neighbourhood"
+          value={neighbourhood}
+          onChange={(e) => setNeighbourhood(e.target.value)}
+          placeholder="e.g. Arroios"
+        />
+        <button type="submit" disabled={isSubmitting || isLocating}>
+          {isSubmitting ? "Saving location..." : "Confirm location"}
+        </button>
+      </form>
     </div>
   );
 }

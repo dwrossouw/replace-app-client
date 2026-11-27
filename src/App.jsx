@@ -1,20 +1,29 @@
 import "./App.css";
+import { Routes, Route } from "react-router-dom";
+
+// Pages
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage"
+import SignupPage from "./pages/SignupPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import AboutPage from "./pages/AboutPage";
+
+// Components
 
 function App() {
+  
   return (
-    <div className="p-6">
-      <h1 className="text-4xl font-bold">RePlace</h1>
+    <div>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/signup" element={<SignupPage/>} />
+        <Route path="/login" element={<LoginPage/>} />
+        <Route path="/about" element={<AboutPage/>} />
 
-      <h2 className="text-xl mt-2">We Have More When We Share.</h2>
 
-      <p className="mt-4">
-        Give what you no longer need. Discover what others have to share. Build
-        a stronger community together.
-      </p>
-
-      <button className="bg-forest text-cream font-semibold px-6 py-3 rounded-lg mt-4">
-        Share an item
-      </button>
+        <Route path="*" element={<NotFoundPage/>} />
+      </Routes>
+    
     </div>
   );
 }

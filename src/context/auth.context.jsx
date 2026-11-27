@@ -1,0 +1,73 @@
+import { createContext, useEffect, useState } from "react";
+import service from "../services/index.services";
+
+// This context makes authentication state and functions available to components.
+const AuthContext = createContext();
+
+function AuthWrapper(props) {
+  // Store the authenticated user returned by the server, or null when logged out.
+  const [loggedUser, setLoggedUser] = useState(null);
+  // Track the initial verification step so protected content is not shown too early.
+  const [isAuthenticating, setIsAuthenticating] = useState(true);
+
+  // Check whether a stored token belongs to a valid user session.
+  const authenticateUser = async () => {
+    // Authentication headers are added to API requests by the Axios interceptor.
+    const authToken = localStorage.getItem("authToken");
+    if (!authToken) {
+      // There is no session to verify, so finish authentication in the logged-out state.
+      setLoggedUser(null);
+      setIsAuthenticating(false);
+      return;
+    }
+
+    try {
+      // The /auth/verify endpoint confirms the token and returns the current user.
+      const response = await service.get("/auth/verify");
+      console.log("Token valid", response.data);
+      setLoggedUser(response.data);
+    } catch (error) {
+      // Invalid or expired tokens do not represent an authenticated user.
+      console.log("Token not valid", error);
+      setLoggedUser(null);
+
+      if (error.response?.status === 401) {
+        localStorage.removeItem("authToken");
+      }
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const logoutUser = () =>{
+    localStorage.removeItem("authToken");
+    setLoggedUser(null);
+  }
+
+  // Share the current user and authentication controls with all child components.
+  const passedContext = {
+    loggedUser,
+    setLoggedUser,
+    authenticateUser,
+    logoutUser
+  };
+
+  // Verify the saved session once when the authentication provider mounts.
+  useEffect(() => {
+    authenticateUser();
+  }, []);
+
+  // Display a loading state until token verification has completed.
+  if (isAuthenticating) {
+    return <h2>...Authenticating</h2>;
+  }
+
+  // Provide authentication values to descendants and render the rest of the app.
+  return (
+    <AuthContext.Provider value={passedContext}>
+      {props.children}
+    </AuthContext.Provider>
+  );
+}
+
+export { AuthContext, AuthWrapper };

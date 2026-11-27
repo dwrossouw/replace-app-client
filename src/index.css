@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-sage: #78977a;
+  --color-forest: #304d3c;
+  --color-terracotta: #d67d5d;
+  --color-cream: #faf5eb;
+  --color-charcoal: #28332d;
+
+  --font-heading: "Lora", serif;
+  --font-body: "Nunito Sans", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream text-charcoal font-body;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading text-forest;
+  }
+}

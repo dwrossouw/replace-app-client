@@ -3,6 +3,7 @@ import { useContext, useState, useEffect } from "react";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import { formatDate } from "../utils/formatDate";
+import RequestForm from "../components/RequestForm";
 
 function ListingDetailsPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -14,6 +15,7 @@ function ListingDetailsPage() {
   const [myClaim, setMyClaim] = useState(null);
   const [isClaimLoading, setIsClaimLoading] = useState(true);
   const [claimErrorMessage, setClaimErrorMessage] = useState(null);
+  const [showRequestForm, setShowRequestForm] = useState(false);
 
   const getListingDetails = async () => {
     setErrorMessage(null);
@@ -55,6 +57,11 @@ function ListingDetailsPage() {
     }
   };
 
+  const handleClaimSuccess = () => {
+    setShowRequestForm(false);
+    getMyClaim();
+  };
+
   useEffect(() => {
     getListingDetails();
   }, [listingId]);
@@ -62,8 +69,6 @@ function ListingDetailsPage() {
   useEffect(() => {
     getMyClaim();
   }, [listingId]);
-
-  console.log("my claim:", myClaim);
 
   if (isLoading) {
     return <p>Loading listing details...</p>;
@@ -126,7 +131,17 @@ function ListingDetailsPage() {
         </div>
       ) : canRequest ? (
         <div>
-          <button>Request this treasure</button>
+          {showRequestForm ? (
+            <RequestForm
+              listingDetails={listingDetails}
+              onCancel={() => setShowRequestForm(false)}
+              onSuccess={handleClaimSuccess}
+            />
+          ) : (
+            <button onClick={() => setShowRequestForm(true)}>
+              Request this treasure
+            </button>
+          )}
         </div>
       ) : (
         <p>No longer accepting requests</p>

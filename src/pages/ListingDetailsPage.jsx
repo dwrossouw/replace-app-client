@@ -1,15 +1,19 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
+import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import { formatDate } from "../utils/formatDate";
 
 function ListingDetailsPage() {
-  const { listingId } = useParams();
-  console.log(listingId);
+  const { loggedUser } = useContext(AuthContext);
 
+  const { listingId } = useParams();
   const [listingDetails, setListingDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [myClaim, setMyClaim] = useState(null);
+  const [isClaimLoading, setIsClaimLoading] = useState(true);
+  const [claimErrorMessage, setClaimErrorMessage] = useState(null);
 
   const getListingDetails = async () => {
     setErrorMessage(null);
@@ -29,9 +33,37 @@ function ListingDetailsPage() {
     }
   };
 
+  const getMyClaim = async () => {
+    setClaimErrorMessage(null);
+    setIsClaimLoading(true);
+    setMyClaim(null);
+
+    try {
+      const response = await service.get("/users/me/claims");
+
+      const existingClaim = response.data.find(
+        (claim) => claim.listing?._id === listingId,
+      );
+
+      setMyClaim(existingClaim || null);
+    } catch (error) {
+      setClaimErrorMessage(
+        error.response?.data?.message || "Unable to retrieve your claim.",
+      );
+    } finally {
+      setIsClaimLoading(false);
+    }
+  };
+
   useEffect(() => {
     getListingDetails();
   }, [listingId]);
+
+  useEffect(() => {
+    getMyClaim();
+  }, [listingId]);
+
+  console.log("my claim:", myClaim);
 
   if (isLoading) {
     return <p>Loading listing details...</p>;
@@ -44,6 +76,23 @@ function ListingDetailsPage() {
   if (!listingDetails) {
     return <p>Listing details could not be retrieved.</p>;
   }
+
+  const isOwner = loggedUser._id === listingDetails.giver?._id;
+
+  const deadline = new Date(listingDetails.requestDeadline);
+  const collectionDeadline = new Date(listingDetails.collectionDeadline);
+
+  const canRequest =
+    !isOwner &&
+    listingDetails.status === "available" &&
+    listingDetails.requestsOpen &&
+    deadline.getTime() > Date.now() &&
+    collectionDeadline.getTime() > Date.now() &&
+    !isClaimLoading &&
+    !claimErrorMessage &&
+    !myClaim;
+
+  console.log(canRequest);
 
   return (
     <div>
@@ -62,6 +111,26 @@ function ListingDetailsPage() {
       <p>{listingDetails.status}</p>
       <p>{formatDate(listingDetails.requestDeadline)}</p>
       <p>{formatDate(listingDetails.collectionDeadline)}</p>
+      {isOwner ? (
+        <div>
+          <Link to={`/listings/${listingId}/edit`}>Edit listing</Link>
+          <button>Manage requests</button>
+        </div>
+      ) : isClaimLoading ? (
+        <p>Checking your requests...</p>
+      ) : claimErrorMessage ? (
+        <p role="alert">{claimErrorMessage}</p>
+      ) : myClaim ? (
+        <div>
+          <p>Your request status: {myClaim.status}</p>
+        </div>
+      ) : canRequest ? (
+        <div>
+          <button>Request this treasure</button>
+        </div>
+      ) : (
+        <p>No longer accepting requests</p>
+      )}
     </div>
   );
 }

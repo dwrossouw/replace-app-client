@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
 import service from "../services/index.services";
+import { formatDate } from "../utils/formatDate";
 
 function ListingDetailsPage() {
   const { listingId } = useParams();
@@ -59,8 +60,8 @@ function ListingDetailsPage() {
       <p>{listingDetails.giver?.displayName}</p>
       <p>{listingDetails.giver?.neighbourhood}</p>
       <p>{listingDetails.status}</p>
-      <p>{listingDetails.requestDeadline}</p>
-      <p>{listingDetails.collectionDeadline}</p>
+      <p>{formatDate(listingDetails.requestDeadline)}</p>
+      <p>{formatDate(listingDetails.collectionDeadline)}</p>
     </div>
   );
 }

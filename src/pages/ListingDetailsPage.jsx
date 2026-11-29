@@ -4,6 +4,7 @@ import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import { formatDate } from "../utils/formatDate";
 import RequestForm from "../components/RequestForm";
+import ManageRequests from "../components/ManageRequests";
 
 function ListingDetailsPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -16,6 +17,7 @@ function ListingDetailsPage() {
   const [isClaimLoading, setIsClaimLoading] = useState(true);
   const [claimErrorMessage, setClaimErrorMessage] = useState(null);
   const [showRequestForm, setShowRequestForm] = useState(false);
+  const [showManageRequests, setShowManageRequests] = useState(false);
 
   const getListingDetails = async () => {
     setErrorMessage(null);
@@ -119,7 +121,10 @@ function ListingDetailsPage() {
       {isOwner ? (
         <div>
           <Link to={`/listings/${listingId}/edit`}>Edit listing</Link>
-          <button>Manage requests</button>
+          <button onClick={() => setShowManageRequests(!showManageRequests)}>
+            {showManageRequests ? "Hide requests" : "Manage requests"}
+          </button>
+          {showManageRequests && <ManageRequests listingId={listingId} />}
         </div>
       ) : isClaimLoading ? (
         <p>Checking your requests...</p>

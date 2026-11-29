@@ -19,9 +19,12 @@ function ListingDetailsPage() {
   const [showRequestForm, setShowRequestForm] = useState(false);
   const [showManageRequests, setShowManageRequests] = useState(false);
 
-  const getListingDetails = async () => {
+  const getListingDetails = async (showLoading = true) => {
     setErrorMessage(null);
-    setIsLoading(true);
+
+    if (showLoading) {
+      setIsLoading(true);
+    }
 
     try {
       const response = await service.get(`/listings/${listingId}`);
@@ -33,7 +36,9 @@ function ListingDetailsPage() {
           "Unable to retrieve the listing details.",
       );
     } finally {
-      setIsLoading(false);
+      if (showLoading) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -124,7 +129,12 @@ function ListingDetailsPage() {
           <button onClick={() => setShowManageRequests(!showManageRequests)}>
             {showManageRequests ? "Hide requests" : "Manage requests"}
           </button>
-          {showManageRequests && <ManageRequests listingId={listingId} />}
+          {showManageRequests && (
+            <ManageRequests
+              listingId={listingId}
+              onSuccess={ ()=> getListingDetails(false)}
+            />
+          )}
         </div>
       ) : isClaimLoading ? (
         <p>Checking your requests...</p>

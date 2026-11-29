@@ -1,14 +1,13 @@
-import { Link, useParams } from "react-router-dom";
 import { useContext, useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
-import { formatDate } from "../utils/formatDate";
 import RequestForm from "../components/RequestForm";
-import ManageRequests from "../components/ManageRequests";
+import ListingInfo from "../components/ListingInfo";
+import OwnerActions from "../components/OwnerActions";
 
 function ListingDetailsPage() {
   const { loggedUser } = useContext(AuthContext);
-
   const { listingId } = useParams();
   const [listingDetails, setListingDetails] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -17,7 +16,6 @@ function ListingDetailsPage() {
   const [isClaimLoading, setIsClaimLoading] = useState(true);
   const [claimErrorMessage, setClaimErrorMessage] = useState(null);
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [showManageRequests, setShowManageRequests] = useState(false);
 
   const getListingDetails = async (showLoading = true) => {
     setErrorMessage(null);
@@ -104,38 +102,14 @@ function ListingDetailsPage() {
     !claimErrorMessage &&
     !myClaim;
 
-  console.log(canRequest);
-
   return (
     <div>
-      <h1>{listingDetails.title}</h1>
-      <img
-        src={listingDetails.imageUrl}
-        alt={listingDetails.title}
-        width={200}
-      />
-      <p>{listingDetails.category}</p>
-      <p>{listingDetails.description}</p>
-      <p>{listingDetails.quantity}</p>
-      <p>{listingDetails.neighbourhood}</p>
-      <p>{listingDetails.giver?.displayName}</p>
-      <p>{listingDetails.giver?.neighbourhood}</p>
-      <p>{listingDetails.status}</p>
-      <p>{formatDate(listingDetails.requestDeadline)}</p>
-      <p>{formatDate(listingDetails.collectionDeadline)}</p>
+      <ListingInfo listingDetails={listingDetails} />
       {isOwner ? (
-        <div>
-          <Link to={`/listings/${listingId}/edit`}>Edit listing</Link>
-          <button onClick={() => setShowManageRequests(!showManageRequests)}>
-            {showManageRequests ? "Hide requests" : "Manage requests"}
-          </button>
-          {showManageRequests && (
-            <ManageRequests
-              listingId={listingId}
-              onSuccess={ ()=> getListingDetails(false)}
-            />
-          )}
-        </div>
+        <OwnerActions
+          listingDetails={listingDetails}
+          onSuccess={() => getListingDetails(false)}
+        />
       ) : isClaimLoading ? (
         <p>Checking your requests...</p>
       ) : claimErrorMessage ? (

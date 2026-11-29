@@ -20,12 +20,14 @@ import SignupPage from "./pages/SignupPage";
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
 import LocationRequiredRoute from "./components/LocationRequiredRoute";
+import Navbar from "./components/Navbar";
 
 
 function App() {
   return (
   
     <div>
+      <Navbar />
       <Routes>
         {/* Public routes*/}
         <Route path="/" element={<HomePage />} />

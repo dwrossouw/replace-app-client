@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import service from "../services/index.services";
 import RequestForm from "./RequestForm";
 import { formatDate } from "../utils/formatDate";
+import CollectionDetails from "./CollectionDetails";
 
 function RecipientActions({ listingDetails, onSuccess }) {
   const listingId = listingDetails._id;
@@ -139,10 +140,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
             <div>
               <h3>Collection confirmed!</h3>
               <p>This treasure has been reserved for you.</p>
-              <p>
-                Collect before:{" "}
-                {formatDate(listingDetails.collectionDeadline)}
-              </p>
+                <CollectionDetails listingId={listingId} />
             </div>
           )}
         </div>

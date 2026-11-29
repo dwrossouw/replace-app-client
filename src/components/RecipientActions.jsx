@@ -1,14 +1,21 @@
 import { useState, useEffect } from "react";
 import service from "../services/index.services";
 import RequestForm from "./RequestForm";
+import { formatDate } from "../utils/formatDate";
 
 function RecipientActions({ listingDetails, onSuccess }) {
   const listingId = listingDetails._id;
+
   const [myClaim, setMyClaim] = useState(null);
   const [isClaimLoading, setIsClaimLoading] = useState(true);
   const [claimErrorMessage, setClaimErrorMessage] = useState(null);
   const [showRequestForm, setShowRequestForm] = useState(false);
 
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [confirmationErrorMessage, setConfirmationErrorMessage] =
+    useState(null);
+
+  // Retrieve the recipient's existing claim
   const getMyClaim = async () => {
     setClaimErrorMessage(null);
     setIsClaimLoading(true);
@@ -24,25 +31,51 @@ function RecipientActions({ listingDetails, onSuccess }) {
       setMyClaim(existingClaim || null);
     } catch (error) {
       setClaimErrorMessage(
-        error.response?.data?.message || "Unable to retrieve your claim.",
+        error.response?.data?.message ||
+          "Unable to retrieve your claim.",
       );
     } finally {
       setIsClaimLoading(false);
     }
   };
 
+  // Refresh the claim after submitting a request
   const handleClaimSuccess = () => {
     setShowRequestForm(false);
     getMyClaim();
+  };
+
+  // Confirm the selected claim
+  const handleConfirmClaim = async () => {
+    setConfirmationErrorMessage(null);
+    setIsConfirming(true);
+
+    try {
+      await service.patch(`/claims/${myClaim._id}/confirm`);
+
+      await getMyClaim();
+      await onSuccess();
+    } catch (error) {
+      setConfirmationErrorMessage(
+        error.response?.data?.message ||
+          "Unable to confirm your request. Please try again.",
+      );
+    } finally {
+      setIsConfirming(false);
+    }
   };
 
   useEffect(() => {
     getMyClaim();
   }, [listingId]);
 
+  // Listing deadlines
   const deadline = new Date(listingDetails.requestDeadline);
-  const collectionDeadline = new Date(listingDetails.collectionDeadline);
+  const collectionDeadline = new Date(
+    listingDetails.collectionDeadline,
+  );
 
+  // Determine whether the recipient can submit a request
   const canRequest =
     listingDetails.status === "available" &&
     listingDetails.requestsOpen &&
@@ -51,6 +84,14 @@ function RecipientActions({ listingDetails, onSuccess }) {
     !isClaimLoading &&
     !claimErrorMessage &&
     !myClaim;
+
+  // Determine whether the recipient can confirm their claim
+  const canConfirm =
+    myClaim?.status === "selected" &&
+    listingDetails.status === "available" &&
+    !listingDetails.requestsOpen &&
+    new Date(myClaim.confirmationDeadline).getTime() > Date.now() &&
+    collectionDeadline.getTime() > Date.now();
 
   return (
     <div>
@@ -61,6 +102,49 @@ function RecipientActions({ listingDetails, onSuccess }) {
       ) : myClaim ? (
         <div>
           <p>Your request status: {myClaim.status}</p>
+
+          {myClaim.status === "selected" && (
+            <div>
+              <h3>You've been selected!</h3>
+
+              <p>
+                The giver has chosen you to receive this treasure.
+              </p>
+
+              <p>
+                Confirm before:{" "}
+                {formatDate(myClaim.confirmationDeadline)}
+              </p>
+
+              {canConfirm ? (
+                <button
+                  onClick={handleConfirmClaim}
+                  disabled={isConfirming}
+                >
+                  {isConfirming
+                    ? "Confirming..."
+                    : "Confirm collection"}
+                </button>
+              ) : (
+                <p>This request is no longer eligible for confirmation.</p>
+              )}
+
+              {confirmationErrorMessage && (
+                <p role="alert">{confirmationErrorMessage}</p>
+              )}
+            </div>
+          )}
+
+          {myClaim.status === "confirmed" && (
+            <div>
+              <h3>Collection confirmed!</h3>
+              <p>This treasure has been reserved for you.</p>
+              <p>
+                Collect before:{" "}
+                {formatDate(listingDetails.collectionDeadline)}
+              </p>
+            </div>
+          )}
         </div>
       ) : canRequest ? (
         <div>

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatDate } from "../utils/formatDate";
 
 function ListingInfo({ listingDetails }) {
@@ -13,7 +14,14 @@ function ListingInfo({ listingDetails }) {
       <p>{listingDetails.description}</p>
       <p>{listingDetails.quantity}</p>
       <p>{listingDetails.neighbourhood}</p>
-      <p>{listingDetails.giver?.displayName}</p>
+      {listingDetails.giver?._id ? (
+        <Link to={`/users/${listingDetails.giver?._id}`}>
+          {listingDetails.giver?.displayName}
+        </Link>
+      ) : (
+        <p>Community member</p>
+      )}
+
       <p>{listingDetails.giver?.neighbourhood}</p>
       <p>{listingDetails.status}</p>
       <p>{formatDate(listingDetails.requestDeadline)}</p>

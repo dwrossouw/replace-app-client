@@ -4,6 +4,7 @@ import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import ListingBasicInfo from "../components/ListingBasicInfo";
 import ListingImageUpload from "../components/ListingImageUpload";
+import CollectionLocationPicker from "../components/CollectionLocationPicker";
 
 function CreateListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -43,6 +44,13 @@ function CreateListingPage() {
         setListingData={setListingData}
       />
       <ListingImageUpload image={image} setImage={setImage} />
+      <CollectionLocationPicker
+        listingData={listingData}
+        setListingData={setListingData}
+        selectedPosition={selectedPosition}
+        setSelectedPosition={setSelectedPosition}
+        loggedUser={loggedUser}
+      />
     </div>
   );
 }

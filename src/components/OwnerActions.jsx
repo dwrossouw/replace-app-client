@@ -1,117 +1,92 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import ManageRequests from "./ManageRequests";
 import service from "../services/index.services";
+import useListingClaims from "../hooks/useListingClaims";
+import getListingPermissions from "../utils/listingPermissions";
 
 function OwnerActions({ listingDetails, onSuccess }) {
   const listingId = listingDetails._id;
 
-  // Claim states
-  const [claims, setClaims] = useState([]);
-  const [isClaimsLoading, setIsClaimsLoading] = useState(true);
-  const [claimsErrorMessage, setClaimsErrorMessage] = useState(null);
+  // Retrieve claim information
+  const {
+    claims,
+    isClaimsLoading,
+    claimsErrorMessage,
+    getClaims,
+  } = useListingClaims(listingId);
 
-  // Manage requests visibility
-  const [showManageRequests, setShowManageRequests] = useState(false);
+  // Local component states
+  const [showManageRequests, setShowManageRequests] =
+    useState(false);
 
-  // Completion states
-  const [isCompleting, setIsCompleting] = useState(false);
-  const [completionErrorMessage, setCompletionErrorMessage] =
+  const [activeAction, setActiveAction] = useState(null);
+
+  const [actionErrorMessage, setActionErrorMessage] =
     useState(null);
 
-  // Cancellation states
-  const [isCancelling, setIsCancelling] = useState(false);
-  const [cancellationErrorMessage, setCancellationErrorMessage] =
-    useState(null);
+  // Derived action states
+  const isProcessing = activeAction !== null;
+  const isSelecting = activeAction === "selecting";
+  const isCancelling = activeAction === "cancelling";
+  const isCompleting = activeAction === "completing";
 
-  // Retrieve all claims associated with the listing
-  const getClaims = async () => {
-    setClaimsErrorMessage(null);
-    setIsClaimsLoading(true);
+  // Determine permitted owner actions
+  const {
+    hasClaims,
+    claimsReady,
+    isAvailable,
+    isCompleted,
+    isCancelled,
+    canEdit,
+    canCancel,
+    canSelectRecipient,
+    canComplete,
+  } = getListingPermissions(
+    listingDetails,
+    claims,
+    isClaimsLoading,
+    claimsErrorMessage,
+    isProcessing,
+  );
+
+  // Select a recipient
+  const handleSelectRecipient = async (claimId) => {
+    if (!canSelectRecipient || isProcessing) return;
+
+    setActionErrorMessage(null);
+    setActiveAction("selecting");
 
     try {
-      const response = await service.get(
-        `/listings/${listingId}/claims`
-      );
+      await service.patch(`/claims/${claimId}/select`);
 
-      setClaims(response.data);
+      await getClaims();
+      await onSuccess();
     } catch (error) {
-      setClaimsErrorMessage(
+      setActionErrorMessage(
         error.response?.data?.message ||
-          "Unable to retrieve requests."
+          "Unable to select this recipient. Please try again.",
       );
     } finally {
-      setIsClaimsLoading(false);
+      setActiveAction(null);
     }
   };
 
-  useEffect(() => {
-    getClaims();
-  }, [listingId]);
-
-  // Determine listing and claim conditions
-  const hasClaims = claims.length > 0;
-
-  const hasSelectedRecipient = claims.some(
-    (claim) =>
-      claim.status === "selected" ||
-      claim.status === "confirmed"
-  );
-
-  const claimsReady =
-    !isClaimsLoading && !claimsErrorMessage;
-
-  const isAvailable = listingDetails.status === "available";
-  const isReserved = listingDetails.status === "reserved";
-  const isCompleted = listingDetails.status === "completed";
-  const isCancelled = listingDetails.status === "cancelled";
-
-  const isCollectionDeadlineValid =
-    new Date(listingDetails.collectionDeadline).getTime() >
-    Date.now();
-
-  const isProcessing = isCompleting || isCancelling;
-
-  // Determine which owner actions are permitted
-  const canEdit =
-    claimsReady &&
-    isAvailable &&
-    !hasClaims &&
-    isCollectionDeadlineValid &&
-    !isProcessing;
-
-  const canCancel =
-    claimsReady &&
-    isAvailable &&
-    !hasSelectedRecipient &&
-    !isProcessing;
-
-  const canSelectRecipient =
-    claimsReady &&
-    isAvailable &&
-    !hasSelectedRecipient &&
-    isCollectionDeadlineValid &&
-    !isProcessing;
-
-  const canComplete =
-    isReserved &&
-    listingDetails.requestsOpen === false;
-
   // Cancel the listing
   const handleCancelListing = async () => {
-    if (!canCancel) return;
+    if (!canCancel || isProcessing) return;
 
     const confirmed = window.confirm(
       "Are you sure you want to cancel this listing? " +
         "All pending requests will be cancelled and affected " +
         "community members will be notified. " +
-        "This action cannot be undone."
+        "This action cannot be undone.",
     );
 
     if (!confirmed) return;
 
-    setCancellationErrorMessage(null);
-    setIsCancelling(true);
+    setActionErrorMessage(null);
+    setActiveAction("cancelling");
 
     try {
       await service.delete(`/listings/${listingId}`);
@@ -120,14 +95,13 @@ function OwnerActions({ listingDetails, onSuccess }) {
 
       await getClaims();
       await onSuccess();
-
     } catch (error) {
-      setCancellationErrorMessage(
+      setActionErrorMessage(
         error.response?.data?.message ||
-          "Unable to cancel this listing. Please try again."
+          "Unable to cancel this listing. Please try again.",
       );
     } finally {
-      setIsCancelling(false);
+      setActiveAction(null);
     }
   };
 
@@ -136,31 +110,28 @@ function OwnerActions({ listingDetails, onSuccess }) {
     if (!canComplete || isProcessing) return;
 
     const confirmed = window.confirm(
-      "Has the recipient successfully collected this treasure?"
+      "Has the recipient successfully collected this treasure?",
     );
 
     if (!confirmed) return;
 
-    setCompletionErrorMessage(null);
-    setIsCompleting(true);
+    setActionErrorMessage(null);
+    setActiveAction("completing");
 
     try {
-      await service.patch(
-        `/listings/${listingId}/complete`
-      );
+      await service.patch(`/listings/${listingId}/complete`);
 
       setShowManageRequests(false);
 
       await getClaims();
       await onSuccess();
-
     } catch (error) {
-      setCompletionErrorMessage(
+      setActionErrorMessage(
         error.response?.data?.message ||
-          "Unable to complete this gift. Please try again."
+          "Unable to complete this gift. Please try again.",
       );
     } finally {
-      setIsCompleting(false);
+      setActiveAction(null);
     }
   };
 
@@ -187,6 +158,11 @@ function OwnerActions({ listingDetails, onSuccess }) {
         </div>
       )}
 
+      {/* Shared action error */}
+      {actionErrorMessage && (
+        <p role="alert">{actionErrorMessage}</p>
+      )}
+
       {/* Edit listing */}
       {canEdit && (
         <Link to={`/listings/${listingId}/edit`}>
@@ -194,7 +170,7 @@ function OwnerActions({ listingDetails, onSuccess }) {
         </Link>
       )}
 
-      {/* Explain why editing is unavailable */}
+      {/* Explain editing restrictions */}
       {claimsReady && isAvailable && hasClaims && (
         <p>
           This treasure has received requests and can no
@@ -207,7 +183,7 @@ function OwnerActions({ listingDetails, onSuccess }) {
         type="button"
         disabled={isProcessing}
         onClick={() =>
-          setShowManageRequests(!showManageRequests)
+          setShowManageRequests((previous) => !previous)
         }
       >
         {showManageRequests
@@ -220,8 +196,8 @@ function OwnerActions({ listingDetails, onSuccess }) {
           claims={claims}
           isLoading={isClaimsLoading}
           errorMessage={claimsErrorMessage}
-          getClaims={getClaims}
-          onSuccess={onSuccess}
+          handleSelectRecipient={handleSelectRecipient}
+          isSelecting={isSelecting}
           canSelectRecipient={canSelectRecipient}
         />
       )}
@@ -239,12 +215,8 @@ function OwnerActions({ listingDetails, onSuccess }) {
         </button>
       )}
 
-      {cancellationErrorMessage && (
-        <p role="alert">{cancellationErrorMessage}</p>
-      )}
-
       {/* Complete listing */}
-      {canComplete && (
+      {(canComplete || isCompleting) && (
         <button
           type="button"
           onClick={handleCompleteListing}
@@ -254,10 +226,6 @@ function OwnerActions({ listingDetails, onSuccess }) {
             ? "Completing..."
             : "Mark as collected"}
         </button>
-      )}
-
-      {completionErrorMessage && (
-        <p role="alert">{completionErrorMessage}</p>
       )}
 
       {/* Completed listing message */}

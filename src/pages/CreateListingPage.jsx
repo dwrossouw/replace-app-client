@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import ListingBasicInfo from "../components/ListingBasicInfo";
+import ListingImageUpload from "../components/ListingImageUpload";
 
 function CreateListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -41,6 +42,7 @@ function CreateListingPage() {
         listingData={listingData}
         setListingData={setListingData}
       />
+      <ListingImageUpload image={image} setImage={setImage} />
     </div>
   );
 }

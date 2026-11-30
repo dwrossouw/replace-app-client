@@ -1,10 +1,21 @@
+import { Link } from "react-router-dom";
 import { formatDate } from "../utils/formatDate";
 
-function ClaimCard({ claim, handleSelectRecipient, isSelecting, hasSelectedRecipient }) {
-
+function ClaimCard({
+  claim,
+  handleSelectRecipient,
+  isSelecting,
+  hasSelectedRecipient,
+}) {
   return (
     <div>
-      <p>{claim.requester?.displayName || "Community member"}</p>
+      {claim.requester?._id ? (
+        <Link to={`/users/${claim.requester._id}`}>
+          {claim.requester.displayName}
+        </Link>
+      ) : (
+        <p>Community member</p>
+      )}
       <p>{claim.requester?.neighbourhood}</p>
       <p>{claim.status}</p>
       <p>{claim.message}</p>

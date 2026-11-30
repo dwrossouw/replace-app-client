@@ -5,6 +5,7 @@ import service from "../services/index.services";
 import ListingBasicInfo from "../components/ListingBasicInfo";
 import ListingImageUpload from "../components/ListingImageUpload";
 import CollectionLocationPicker from "../components/CollectionLocationPicker";
+import ListingDeadlines from "../components/ListingDeadlines";
 
 function CreateListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -50,6 +51,15 @@ function CreateListingPage() {
         selectedPosition={selectedPosition}
         setSelectedPosition={setSelectedPosition}
         loggedUser={loggedUser}
+      />
+
+      <ListingDeadlines
+        requestWindow={requestWindow}
+        setRequestWindow={setRequestWindow}
+        customRequestDeadline={customRequestDeadline}
+        setCustomRequestDeadline={setCustomRequestDeadline}
+        collectionDeadline={collectionDeadline}
+        setCollectionDeadline={setCollectionDeadline}
       />
     </div>
   );

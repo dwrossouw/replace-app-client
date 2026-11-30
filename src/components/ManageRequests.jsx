@@ -1,66 +1,56 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import service from "../services/index.services";
 import ClaimCard from "./ClaimCard";
 
-function ManageRequests({ listingId, onSuccess }) {
-  const [claims, setClaims] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState(null);
+function ManageRequests({
+  claims,
+  isLoading,
+  errorMessage,
+  getClaims,
+  onSuccess,
+  canSelectRecipient,
+}) {
   const [isSelecting, setIsSelecting] = useState(false);
-  const [selectionErrorMessage, setSelectionErrorMessage] = useState(null);
-
-  const getClaims = async () => {
-    setErrorMessage(null);
-    setIsLoading(true);
-
-    try {
-      const response = await service.get(`/listings/${listingId}/claims`);
-      console.log("Pending claims for listing: ", response.data);
-      setClaims(response.data);
-    } catch (error) {
-      setErrorMessage(
-        error.response?.data?.message || "Unable to retrieve requests.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [selectionErrorMessage, setSelectionErrorMessage] =
+    useState(null);
 
   const handleSelectRecipient = async (claimId) => {
+    if (isSelecting || !canSelectRecipient) return;
+
     setSelectionErrorMessage(null);
     setIsSelecting(true);
 
     try {
       await service.patch(`/claims/${claimId}/select`);
+
+      // Refresh claims in OwnerActions
       await getClaims();
+
+      // Refresh listing details in ListingDetailsPage
       await onSuccess();
+
     } catch (error) {
       setSelectionErrorMessage(
-        error.response?.data?.message || "Unable to update claim status.",
+        error.response?.data?.message ||
+          "Unable to update claim status."
       );
     } finally {
       setIsSelecting(false);
     }
   };
 
-  useEffect(() => {
-    getClaims();
-  }, [listingId]);
-
-  const hasSelectedRecipient = claims.some(
-  (claim) =>
-    claim.status === "selected" ||
-    claim.status === "confirmed"
-);
-
   return (
     <div>
       <h2>Manage Requests</h2>
-      {selectionErrorMessage && <p>{selectionErrorMessage}</p>}
+
+      {selectionErrorMessage && (
+        <p role="alert">{selectionErrorMessage}</p>
+      )}
+
       {isLoading ? (
         <p>Loading claims...</p>
       ) : errorMessage ? (
-        <p>{errorMessage}</p>
+        <p role="alert">{errorMessage}</p>
       ) : claims.length === 0 ? (
         <p>No requests yet.</p>
       ) : (
@@ -70,7 +60,7 @@ function ManageRequests({ listingId, onSuccess }) {
             claim={claim}
             handleSelectRecipient={handleSelectRecipient}
             isSelecting={isSelecting}
-            hasSelectedRecipient={hasSelectedRecipient}
+            hasSelectedRecipient={!canSelectRecipient}
           />
         ))
       )}

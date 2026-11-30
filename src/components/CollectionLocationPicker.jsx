@@ -14,7 +14,7 @@ function CollectionLocationPicker({
   // Convert GeoJSON coordinates to Leaflet coordinates
   const [longitude, latitude] = loggedUser.location.coordinates;
 
-  const [center, setCenter] = useState([latitude, longitude]);
+  const [center, setCenter] = useState(selectedPosition||[latitude, longitude]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;

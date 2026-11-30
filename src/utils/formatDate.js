@@ -9,3 +9,13 @@ export function formatDate(date) {
     minute: "2-digit",
   });
 }
+
+export function formatDateTimeLocal(date) {
+  const localDate = new Date(date);
+
+  const timezoneOffset = localDate.getTimezoneOffset() * 60000;
+
+  return new Date(localDate.getTime() - timezoneOffset)
+    .toISOString()
+    .slice(0, 16);
+}

@@ -165,7 +165,7 @@ const handleCreateListing = async (event) => {
           listingData={listingData}
           setListingData={setListingData}
         />
-        <ListingImageUpload image={image} setImage={setImage} />
+        <ListingImageUpload image={image} setImage={setImage}/>
         <CollectionLocationPicker
           listingData={listingData}
           setListingData={setListingData}

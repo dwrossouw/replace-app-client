@@ -1,10 +1,13 @@
-
 import { useState, useEffect, useRef } from "react";
 
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 const maxFileSize = 5 * 1024 * 1024;
 
-function ListingImageUpload({ image, setImage }) {
+function ListingImageUpload({
+  image,
+  setImage,
+  existingImageUrl = null,
+}) {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [imageErrorMessage, setImageErrorMessage] = useState(null);
 
@@ -65,7 +68,11 @@ function ListingImageUpload({ image, setImage }) {
 
   return (
     <section>
-      <h2>Add a photo of your treasure</h2>
+      <h2>
+        {existingImageUrl
+          ? "Update your treasure's photo"
+          : "Add a photo of your treasure"}
+      </h2>
 
       <p>
         A clear photo helps your neighbours discover
@@ -74,7 +81,9 @@ function ListingImageUpload({ image, setImage }) {
 
       <div>
         <label htmlFor="listingImage">
-          {image ? "Replace image" : "Choose an image"}
+          {image || existingImageUrl
+            ? "Replace image"
+            : "Choose an image"}
         </label>
 
         <input
@@ -84,7 +93,7 @@ function ListingImageUpload({ image, setImage }) {
           accept="image/jpeg,image/png,image/webp"
           onChange={handleImageChange}
           ref={fileInputRef}
-          required={!image}
+          required={!image && !existingImageUrl}
         />
 
         <p>JPEG, PNG or WEBP. Maximum 5 MB.</p>
@@ -94,6 +103,24 @@ function ListingImageUpload({ image, setImage }) {
         <p role="alert">{imageErrorMessage}</p>
       )}
 
+      {/* Display the existing image */}
+      {existingImageUrl && !image && (
+        <div>
+          <img
+            src={existingImageUrl}
+            alt="Current photo of your treasure"
+            className="w-full max-w-sm h-64 object-contain"
+          />
+
+          <p>Current image</p>
+
+          <p>
+            You can keep this image or select a replacement.
+          </p>
+        </div>
+      )}
+
+      {/* Display the newly selected image */}
       {image && previewUrl && (
         <div>
           <img
@@ -112,7 +139,9 @@ function ListingImageUpload({ image, setImage }) {
             type="button"
             onClick={handleRemoveImage}
           >
-            Remove image
+            {existingImageUrl
+              ? "Undo replacement"
+              : "Remove image"}
           </button>
         </div>
       )}

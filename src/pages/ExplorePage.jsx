@@ -2,6 +2,7 @@ import { useContext, useState, useEffect } from "react";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import ListingCard from "../components/ListingCard";
+import { categories } from "../utils/cagegories";
 
 function ExplorePage() {
   const { loggedUser } = useContext(AuthContext);
@@ -13,18 +14,6 @@ function ExplorePage() {
   const [errorMessage, setErrorMessage] = useState(null);
   const [radiusKm, setRadiusKm] = useState(2);
   const [category, setCategory] = useState("");
-  const categories = [
-    "Furniture",
-    "Home & Kitchen",
-    "Clothing & Accessories",
-    "Electronics",
-    "Books & Media",
-    "Toys & Games",
-    "Sports & Outdoors",
-    "Garden & Plants",
-    "Baby & Kids",
-    "Other",
-  ];
 
   const getListings = async () => {
     setErrorMessage(null);
@@ -93,7 +82,10 @@ function ExplorePage() {
       ) : errorMessage ? (
         <p>{errorMessage}</p>
       ) : listings.length === 0 ? (
-        <p>No treasures found nearby. Try expanding your search results or selecting another category.</p>
+        <p>
+          No treasures found nearby. Try expanding your search results or
+          selecting another category.
+        </p>
       ) : (
         listings.map((listing) => (
           <ListingCard key={listing._id} listing={listing} />

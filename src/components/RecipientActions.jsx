@@ -32,8 +32,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
       setMyClaim(existingClaim || null);
     } catch (error) {
       setClaimErrorMessage(
-        error.response?.data?.message ||
-          "Unable to retrieve your claim.",
+        error.response?.data?.message || "Unable to retrieve your claim.",
       );
     } finally {
       setIsClaimLoading(false);
@@ -72,9 +71,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   // Listing deadlines
   const deadline = new Date(listingDetails.requestDeadline);
-  const collectionDeadline = new Date(
-    listingDetails.collectionDeadline,
-  );
+  const collectionDeadline = new Date(listingDetails.collectionDeadline);
 
   // Determine whether the recipient can submit a request
   const canRequest =
@@ -108,23 +105,13 @@ function RecipientActions({ listingDetails, onSuccess }) {
             <div>
               <h3>You've been selected!</h3>
 
-              <p>
-                The giver has chosen you to receive this treasure.
-              </p>
+              <p>The giver has chosen you to receive this treasure.</p>
 
-              <p>
-                Confirm before:{" "}
-                {formatDate(myClaim.confirmationDeadline)}
-              </p>
+              <p>Confirm before: {formatDate(myClaim.confirmationDeadline)}</p>
 
               {canConfirm ? (
-                <button
-                  onClick={handleConfirmClaim}
-                  disabled={isConfirming}
-                >
-                  {isConfirming
-                    ? "Confirming..."
-                    : "Confirm collection"}
+                <button onClick={handleConfirmClaim} disabled={isConfirming}>
+                  {isConfirming ? "Confirming..." : "Confirm collection"}
                 </button>
               ) : (
                 <p>This request is no longer eligible for confirmation.</p>
@@ -140,7 +127,27 @@ function RecipientActions({ listingDetails, onSuccess }) {
             <div>
               <h3>Collection confirmed!</h3>
               <p>This treasure has been reserved for you.</p>
-                <CollectionDetails listingId={listingId} />
+              <CollectionDetails listingId={listingId} />
+            </div>
+          )}
+
+          {myClaim.status === "completed" && (
+            <div>
+              <h3>Collection successfully completed!</h3>
+              <p>
+                We hope you enjoy your treasure. Thank you for being part of the
+                RePlace community!
+              </p>
+            </div>
+          )}
+
+          {myClaim.status === "not_selected" && (
+            <div>
+              <h3>This treasure has found a new home.</h3>
+              <p>
+                Thank you for your interest. Keep exploring your community for
+                more treasures!
+              </p>
             </div>
           )}
         </div>

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -26,7 +25,19 @@ const dashboardTabs = [
 ];
 
 function DashboardPage() {
-  const [activeTab, setActiveTab] = useState("listings");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+const activeTab =
+  searchParams.get("tab") === "requests"
+    ? "requests"
+    : "listings";
+
+const setActiveTab = (tab) => {
+  setSearchParams(
+    { tab },
+    { replace: true }
+  );
+};
 
   return (
     <main className="min-h-screen bg-cream px-4 sm:px-6 lg:px-8 py-8 md:py-12">

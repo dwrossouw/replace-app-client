@@ -21,6 +21,7 @@ import SignupPage from "./pages/SignupPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LocationRequiredRoute from "./components/LocationRequiredRoute";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 
 
 function App() {
@@ -115,6 +116,7 @@ function App() {
         {/* Fallback route */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <Footer />
     </div>
   );
 }

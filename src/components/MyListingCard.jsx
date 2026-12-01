@@ -8,8 +8,7 @@ import {
   CalendarCheck,
   CircleCheck,
   LockKeyhole,
-  Settings,
-  ArrowRight,
+  ChevronRight,
 } from "lucide-react";
 
 import { formatDate } from "../utils/formatDate";
@@ -23,157 +22,168 @@ function MyListingCard({ listing }) {
     new Date(listing.collectionDeadline).getTime() > Date.now();
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-sage/20 bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
+    <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-sage/20 bg-white p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
 
-      {/* Treasure image */}
+      {/* Treasure overview */}
 
-      <div className="relative aspect-4/3 overflow-hidden bg-cream">
+      <div className="flex items-start gap-3 sm:gap-4">
 
-        <img
-          src={listing.imageUrl}
-          alt={listing.title}
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        {/* Treasure thumbnail */}
 
-        <span className="absolute top-3 left-3 rounded-full bg-cream px-3 py-1.5 text-xs font-bold text-forest shadow-sm">
-          {listing.category}
-        </span>
+        <div className="h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-cream">
+
+          <img
+            src={listing.imageUrl}
+            alt={listing.title}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+
+        </div>
+
+        {/* Treasure information */}
+
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+
+          <p className="text-xs font-semibold text-charcoal/60">
+            {listing.category}
+          </p>
+
+          <h3 className="text-lg sm:text-xl font-bold line-clamp-2 wrap-break-word">
+            {listing.title}
+          </h3>
+
+          {/* Neighbourhood and quantity */}
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-charcoal/70">
+
+            <span className="inline-flex items-center gap-1">
+
+              <MapPin
+                className="w-3.5 h-3.5 shrink-0 text-sage"
+                aria-hidden="true"
+              />
+
+              {listing.neighbourhood || "Local community"}
+
+            </span>
+
+            <span className="inline-flex items-center gap-1">
+
+              <Package
+                className="w-3.5 h-3.5 shrink-0 text-sage"
+                aria-hidden="true"
+              />
+
+              {listing.quantity}{" "}
+              {listing.quantity === 1 ? "item" : "items"}
+
+            </span>
+
+          </div>
+
+          {/* Treasure status */}
+
+          <div className="self-start">
+            <StatusBadge status={listing.status} />
+          </div>
+
+        </div>
 
       </div>
 
-      {/* Treasure information */}
+      {/* Request availability */}
 
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div
+        className={`flex items-center gap-2 text-xs font-bold ${
+          isAcceptingRequests
+            ? "text-forest"
+            : "text-charcoal/50"
+        }`}
+      >
 
-        <StatusBadge status={listing.status} />
-
-        <h3 className="text-xl font-bold line-clamp-2">
-          {listing.title}
-        </h3>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-charcoal/70">
-
-          <span className="inline-flex items-center gap-2">
-
-            <MapPin
+        {isAcceptingRequests ? (
+          <>
+            <CircleCheck
               className="w-4 h-4 shrink-0 text-sage"
               aria-hidden="true"
             />
 
-            {listing.neighbourhood || "Local community"}
-
-          </span>
-
-          <span className="inline-flex items-center gap-2">
-
-            <Package
-              className="w-4 h-4 shrink-0 text-sage"
+            Accepting requests
+          </>
+        ) : (
+          <>
+            <LockKeyhole
+              className="w-4 h-4 shrink-0"
               aria-hidden="true"
             />
 
-            {listing.quantity}{" "}
-            {listing.quantity === 1 ? "item" : "items"}
+            Requests closed
+          </>
+        )}
 
-          </span>
+      </div>
 
-        </div>
+      {/* Deadlines */}
 
-        {/* Request availability */}
+      <div className="grid grid-cols-2 gap-3 border-t border-sage/20 pt-3">
 
-        <div
-          className={`flex items-center gap-2 rounded-xl p-3 text-xs font-bold ${
-            isAcceptingRequests
-              ? "bg-sage/15 text-forest"
-              : "bg-gray-100 text-gray-600"
-          }`}
-        >
+        {/* Request deadline */}
 
-          {isAcceptingRequests ? (
-            <>
-              <CircleCheck
-                className="w-4 h-4 shrink-0"
-                aria-hidden="true"
-              />
+        <div className="min-w-0 text-left">
 
-              Accepting requests
-            </>
-          ) : (
-            <>
-              <LockKeyhole
-                className="w-4 h-4 shrink-0"
-                aria-hidden="true"
-              />
-
-              Requests closed
-            </>
-          )}
-
-        </div>
-
-        {/* Listing deadlines */}
-
-        <div className="mt-auto flex flex-col gap-3 rounded-xl bg-cream p-4">
-
-          <div className="flex items-start gap-3">
+          <p className="flex items-center justify-start gap-1.5 text-xs text-charcoal/60">
 
             <Clock
-              className="w-5 h-5 shrink-0 text-terracotta"
+              className="w-4 h-4 shrink-0 text-terracotta"
               aria-hidden="true"
             />
 
-            <div>
+            Request deadline
 
-              <p className="text-xs text-charcoal/60">
-                Request deadline
-              </p>
+          </p>
 
-              <p className="mt-1 text-sm font-bold text-forest">
-                {formatDate(listing.requestDeadline)}
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="border-t border-sage/20 pt-3 flex items-start gap-3">
-
-            <CalendarCheck
-              className="w-5 h-5 shrink-0 text-sage"
-              aria-hidden="true"
-            />
-
-            <div>
-
-              <p className="text-xs text-charcoal/60">
-                Collection deadline
-              </p>
-
-              <p className="mt-1 text-sm font-bold text-forest">
-                {formatDate(listing.collectionDeadline)}
-              </p>
-
-            </div>
-
-          </div>
+          <p className="mt-1 text-xs font-bold text-forest">
+            {formatDate(listing.requestDeadline)}
+          </p>
 
         </div>
 
-        {/* Manage treasure */}
+        {/* Collection deadline */}
+
+        <div className="min-w-0 text-right">
+
+          <p className="flex items-center justify-end gap-1.5 text-xs text-charcoal/60">
+
+            <CalendarCheck
+              className="w-4 h-4 shrink-0 text-sage"
+              aria-hidden="true"
+            />
+
+            Collection deadline
+
+          </p>
+
+          <p className="mt-1 text-xs font-bold text-forest">
+            {formatDate(listing.collectionDeadline)}
+          </p>
+
+        </div>
+
+      </div>
+
+      {/* Manage treasure */}
+
+      <div className="flex justify-end">
 
         <Link
           to={`/listings/${listing._id}`}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-2.5 text-xs sm:text-sm font-bold text-cream hover:bg-forest/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         >
-
-          <Settings
-            className="w-4 h-4"
-            aria-hidden="true"
-          />
 
           Manage treasure
 
-          <ArrowRight
+          <ChevronRight
             className="w-4 h-4"
             aria-hidden="true"
           />

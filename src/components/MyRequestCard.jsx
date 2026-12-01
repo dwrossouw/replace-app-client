@@ -7,32 +7,12 @@ import {
   Clock,
   CalendarCheck,
   HeartHandshake,
-  CircleCheck,
   PackageX,
-  ArrowRight,
+  ChevronRight,
 } from "lucide-react";
 
 import { formatDate } from "../utils/formatDate";
 import StatusBadge from "./StatusBadge";
-
-const requestMessages = {
-  pending:
-    "Waiting for the giver to select a recipient.",
-  confirmed:
-    "Your collection is confirmed. View the treasure for your private collection details.",
-  completed:
-    "Your treasure has found a new home. Enjoy!",
-  not_selected:
-    "Another community member received this treasure.",
-  withdrawn:
-    "You have withdrawn your request.",
-  declined:
-    "You declined the collection invitation.",
-  expired:
-    "Your request has expired.",
-  cancelled:
-    "This request has been cancelled.",
-};
 
 function MyRequestCard({ claim }) {
   const listing = claim.listing;
@@ -41,39 +21,40 @@ function MyRequestCard({ claim }) {
 
   if (!listing) {
     return (
-      <article className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border border-sage/20 bg-white p-8 text-center">
+      <article className="flex items-start gap-4 rounded-2xl border border-sage/20 bg-white p-4 sm:p-5 shadow-sm">
 
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-
+        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-100">
           <PackageX
-            className="w-8 h-8 text-gray-500"
+            className="w-9 h-9 text-gray-500"
             strokeWidth={1.5}
             aria-hidden="true"
           />
-
         </div>
 
-        <h3 className="text-xl font-bold">
-          Treasure no longer available
-        </h3>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
 
-        <p className="text-sm text-charcoal/70">
-          This treasure's information is no longer available,
-          but your request remains in your history.
-        </p>
+          <h3 className="text-lg font-bold">
+            Treasure no longer available
+          </h3>
 
-        <StatusBadge
-          status={claim.status}
-          type="claim"
-        />
+          <p className="text-xs text-charcoal/70">
+            Your request remains in your history.
+          </p>
+
+          <div className="self-start">
+            <StatusBadge
+              status={claim.status}
+              type="claim"
+            />
+          </div>
+
+        </div>
 
       </article>
     );
   }
 
   const isSelected = claim.status === "selected";
-  const isConfirmed = claim.status === "confirmed";
-  const isCompleted = claim.status === "completed";
 
   const confirmationDeadlinePassed =
     isSelected &&
@@ -82,227 +63,210 @@ function MyRequestCard({ claim }) {
 
   return (
     <article
-      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm hover:shadow-md transition-shadow duration-200 ${
+      className={`flex min-w-0 flex-col gap-3 rounded-2xl border bg-white p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-200 ${
         isSelected
           ? "border-amber-300"
           : "border-sage/20"
       }`}
     >
 
-      {/* Treasure image */}
+      {/* Treasure overview */}
 
-      <div className="relative aspect-4/3 overflow-hidden bg-cream">
+      <div className="flex items-start gap-3 sm:gap-4">
 
-        <img
-          src={listing.imageUrl}
-          alt={listing.title}
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        {/* Treasure thumbnail */}
 
-        <span className="absolute top-3 left-3 rounded-full bg-cream px-3 py-1.5 text-xs font-bold text-forest shadow-sm">
-          {listing.category}
-        </span>
+        <div className="h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-cream">
+
+          <img
+            src={listing.imageUrl}
+            alt={listing.title}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+
+        </div>
+
+        {/* Treasure information */}
+
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+
+          <p className="text-xs font-semibold text-charcoal/60">
+            {listing.category}
+          </p>
+
+          <h3 className="text-lg sm:text-xl font-bold line-clamp-2 wrap-break-word">
+            {listing.title}
+          </h3>
+
+          {/* Neighbourhood and quantity */}
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-charcoal/70">
+
+            <span className="inline-flex items-center gap-1">
+
+              <MapPin
+                className="w-3.5 h-3.5 shrink-0 text-sage"
+                aria-hidden="true"
+              />
+
+              {listing.neighbourhood || "Local community"}
+
+            </span>
+
+            <span className="inline-flex items-center gap-1">
+
+              <Package
+                className="w-3.5 h-3.5 shrink-0 text-sage"
+                aria-hidden="true"
+              />
+
+              {listing.quantity}{" "}
+              {listing.quantity === 1 ? "item" : "items"}
+
+            </span>
+
+          </div>
+
+          {/* Request and treasure statuses */}
+
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+
+            <div className="flex min-w-0 flex-col items-start gap-1">
+
+              <p className="text-xs text-charcoal/60">
+                Your request
+              </p>
+
+              <StatusBadge
+                status={claim.status}
+                type="claim"
+              />
+
+            </div>
+
+            <div className="flex min-w-0 flex-col items-start gap-1">
+
+              <p className="text-xs text-charcoal/60">
+                Treasure
+              </p>
+
+              <StatusBadge status={listing.status} />
+
+            </div>
+
+          </div>
+
+        </div>
 
       </div>
 
-      {/* Request information */}
+      {/* Confirmation reminder */}
 
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      {isSelected && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
 
-        <h3 className="text-xl font-bold line-clamp-2">
-          {listing.title}
-        </h3>
+          <HeartHandshake
+            className="w-5 h-5 shrink-0 text-amber-800"
+            aria-hidden="true"
+          />
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-charcoal/70">
+          <div className="flex min-w-0 flex-col gap-1">
 
-          <span className="inline-flex items-center gap-2">
-
-            <MapPin
-              className="w-4 h-4 shrink-0 text-sage"
-              aria-hidden="true"
-            />
-
-            {listing.neighbourhood || "Local community"}
-
-          </span>
-
-          <span className="inline-flex items-center gap-2">
-
-            <Package
-              className="w-4 h-4 shrink-0 text-sage"
-              aria-hidden="true"
-            />
-
-            {listing.quantity}{" "}
-            {listing.quantity === 1 ? "item" : "items"}
-
-          </span>
-
-        </div>
-
-        {/* Listing and request statuses */}
-
-        <div className="flex flex-wrap gap-x-5 gap-y-3">
-
-          <div className="flex flex-col gap-1.5">
-
-            <p className="text-xs text-charcoal/60">
-              Treasure status
+            <p className="text-xs font-bold text-amber-800">
+              {confirmationDeadlinePassed
+                ? "Confirmation window has ended"
+                : "You've been selected!"}
             </p>
 
-            <StatusBadge status={listing.status} />
+            {confirmationDeadlinePassed ? (
 
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-
-            <p className="text-xs text-charcoal/60">
-              Your request
-            </p>
-
-            <StatusBadge
-              status={claim.status}
-              type="claim"
-            />
-
-          </div>
-
-        </div>
-
-        {/* Selected request */}
-
-        {isSelected ? (
-
-          <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-
-            <div className="flex items-center gap-2">
-
-              <HeartHandshake
-                className="w-5 h-5 shrink-0 text-amber-800"
-                aria-hidden="true"
-              />
-
-              <p className="text-sm font-bold text-amber-800">
-                {confirmationDeadlinePassed
-                  ? "Confirmation window has ended"
-                  : "You've been selected!"}
+              <p className="text-xs text-amber-800">
+                View your request for the latest status.
               </p>
 
-            </div>
+            ) : claim.confirmationDeadline ? (
 
-            <p className="text-xs text-amber-800 leading-relaxed">
-              {confirmationDeadlinePassed
-                ? "View your request for its latest collection status."
-                : "Confirm your collection before the confirmation deadline."}
-            </p>
-
-            {claim.confirmationDeadline && (
-              <div>
-
-                <p className="text-xs text-amber-800">
-                  Confirm before
-                </p>
-
-                <p className="mt-1 text-sm font-bold text-amber-900">
+              <p className="text-xs text-amber-800">
+                Confirm before{" "}
+                <span className="font-bold">
                   {formatDate(claim.confirmationDeadline)}
-                </p>
+                </span>
+              </p>
 
-              </div>
-            )}
-
-          </div>
-
-        ) : requestMessages[claim.status] ? (
-
-          /* Other request status messages */
-
-          <div
-            className={`flex items-start gap-3 rounded-xl p-4 ${
-              isConfirmed || isCompleted
-                ? "bg-sage/15 text-forest"
-                : "bg-cream text-charcoal/70"
-            }`}
-          >
-
-            {isConfirmed || isCompleted ? (
-              <CircleCheck
-                className="w-5 h-5 shrink-0"
-                aria-hidden="true"
-              />
             ) : (
-              <HeartHandshake
-                className="w-5 h-5 shrink-0 text-sage"
-                aria-hidden="true"
-              />
-            )}
 
-            <p className="text-xs leading-relaxed">
-              {requestMessages[claim.status]}
-            </p>
+              <p className="text-xs text-amber-800">
+                View your request to confirm your collection.
+              </p>
+
+            )}
 
           </div>
 
-        ) : null}
+        </div>
+      )}
 
-        {/* Request dates */}
+      {/* Request dates */}
 
-        <div className="mt-auto flex flex-col gap-3 rounded-xl bg-cream p-4">
+      <div className="grid grid-cols-2 gap-3 border-t border-sage/20 pt-3">
 
-          <div className="flex items-start gap-3">
+        {/* Requested on */}
+
+        <div className="min-w-0 text-left">
+
+          <p className="flex items-center justify-start gap-1.5 text-xs text-charcoal/60">
 
             <Clock
-              className="w-5 h-5 shrink-0 text-terracotta"
+              className="w-4 h-4 shrink-0 text-terracotta"
               aria-hidden="true"
             />
 
-            <div>
+            Requested on
 
-              <p className="text-xs text-charcoal/60">
-                Requested on
-              </p>
+          </p>
 
-              <p className="mt-1 text-sm font-bold text-forest">
-                {formatDate(claim.createdAt)}
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="flex items-start gap-3 border-t border-sage/20 pt-3">
-
-            <CalendarCheck
-              className="w-5 h-5 shrink-0 text-sage"
-              aria-hidden="true"
-            />
-
-            <div>
-
-              <p className="text-xs text-charcoal/60">
-                Collection deadline
-              </p>
-
-              <p className="mt-1 text-sm font-bold text-forest">
-                {formatDate(listing.collectionDeadline)}
-              </p>
-
-            </div>
-
-          </div>
+          <p className="mt-1 text-xs font-bold text-forest">
+            {formatDate(claim.createdAt)}
+          </p>
 
         </div>
 
-        {/* View request */}
+        {/* Collection deadline */}
+
+        <div className="min-w-0 text-right">
+
+          <p className="flex items-center justify-end gap-1.5 text-xs text-charcoal/60">
+
+            <CalendarCheck
+              className="w-4 h-4 shrink-0 text-sage"
+              aria-hidden="true"
+            />
+
+            Collection deadline
+
+          </p>
+
+          <p className="mt-1 text-xs font-bold text-forest">
+            {formatDate(listing.collectionDeadline)}
+          </p>
+
+        </div>
+
+      </div>
+
+      {/* View request */}
+
+      <div className="flex justify-end">
 
         <Link
           to={`/listings/${listing._id}`}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-2.5 text-xs sm:text-sm font-bold text-cream hover:bg-forest/90 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         >
 
           View request
 
-          <ArrowRight
+          <ChevronRight
             className="w-4 h-4"
             aria-hidden="true"
           />

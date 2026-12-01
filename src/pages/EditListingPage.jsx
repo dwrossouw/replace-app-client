@@ -3,11 +3,21 @@ import { useParams, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import { formatDateTimeLocal } from "../utils/formatDate";
-
 import ListingBasicInfo from "../components/ListingBasicInfo";
 import ListingImageUpload from "../components/ListingImageUpload";
 import CollectionLocationPicker from "../components/CollectionLocationPicker";
 import ListingDeadlines from "../components/ListingDeadlines";
+import { outlineButtonClasses } from "../utils/listingFormStyles";
+import {
+  ArrowLeft,
+  SquarePen,
+  Save,
+  Info,
+  HeartHandshake,
+  LoaderCircle,
+  CircleAlert,
+  RotateCcw,
+} from "lucide-react";
 
 function EditListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -48,7 +58,8 @@ function EditListingPage() {
   const getListingDetails = async () => {
     setIsLoading(true);
     setErrorMessage(null);
-
+    setOriginalListing(null);
+    setSubmissionErrorMessage(null);
     try {
       // Retrieve general listing information
       const listingResponse = await service.get(`/listings/${listingId}`);
@@ -295,72 +306,238 @@ function EditListingPage() {
     }
   };
 
-  if (isLoading) {
-    return <p>Loading treasure information...</p>;
-  }
-
-  if (errorMessage) {
-    return <p role="alert">{errorMessage}</p>;
-  }
-
-  if (!originalListing) {
-    return <p>Listing information could not be retrieved.</p>;
-  }
-
   return (
-    <main>
-      <h1>Edit your treasure</h1>
+    <main className="bg-cream px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <div className="mx-auto max-w-3xl">
+        {/* Back navigation */}
 
-      <p>
-        Update the information about your treasure before it receives any
-        requests.
-      </p>
+        <button
+          type="button"
+          onClick={() => navigate(`/listings/${listingId}`)}
+          disabled={isSubmitting}
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-terracotta transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+          Back to treasure
+        </button>
 
-      <form onSubmit={handleUpdateListing}>
-        <ListingBasicInfo
-          listingData={listingData}
-          setListingData={setListingData}
-        />
+        {isLoading ? (
+          /* Loading state */
 
-        <ListingImageUpload
-          image={image}
-          setImage={setImage}
-          existingImageUrl={existingImageUrl}
-        />
-
-        <CollectionLocationPicker
-          listingData={listingData}
-          setListingData={setListingData}
-          selectedPosition={selectedPosition}
-          setSelectedPosition={setSelectedPosition}
-          loggedUser={loggedUser}
-        />
-
-        <ListingDeadlines
-          requestWindow={requestWindow}
-          setRequestWindow={setRequestWindow}
-          customRequestDeadline={customRequestDeadline}
-          setCustomRequestDeadline={setCustomRequestDeadline}
-          collectionDeadline={collectionDeadline}
-          setCollectionDeadline={setCollectionDeadline}
-        />
-
-        {submissionErrorMessage && <p role="alert">{submissionErrorMessage}</p>}
-
-        <div>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => navigate(`/listings/${listingId}`)}
+          <div
+            role="status"
+            className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-sage/20 bg-white px-6 py-16 shadow-sm"
           >
-            Cancel
-          </button>
+            <LoaderCircle
+              className="w-10 h-10 text-sage animate-spin"
+              aria-hidden="true"
+            />
 
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving changes..." : "Save changes"}
-          </button>
-        </div>
-      </form>
+            <h2 className="text-xl font-bold">Loading your treasure...</h2>
+
+            <p className="text-center text-sm text-charcoal/60">
+              We're retrieving your existing listing information.
+            </p>
+          </div>
+        ) : errorMessage || !originalListing ? (
+          /* Error state */
+
+          <div className="flex flex-col items-center gap-5 rounded-3xl border border-sage/20 bg-white p-8 sm:p-12 text-center shadow-sm">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
+              <CircleAlert
+                className="w-8 h-8 text-red-600"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </div>
+
+            <h2 className="text-2xl font-bold">Unable to edit this treasure</h2>
+
+            <p
+              role="alert"
+              className="max-w-md text-sm text-charcoal/70 leading-relaxed"
+            >
+              {errorMessage || "Listing information could not be retrieved."}
+            </p>
+
+            <div className="flex w-full flex-col sm:flex-row justify-center gap-3">
+              <button
+                type="button"
+                onClick={getListingDetails}
+                className={outlineButtonClasses}
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                Try again
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(`/listings/${listingId}`)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors cursor-pointer"
+              >
+                Back to treasure
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Page heading */}
+
+            <header className="mb-8 sm:mb-10">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-sage/15">
+                <SquarePen
+                  className="w-8 h-8 text-forest"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <p className="mb-3 text-xs font-extrabold tracking-widest text-terracotta">
+                YOUR COMMUNITY · YOUR TREASURES
+              </p>
+
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold">
+                Edit your treasure
+              </h1>
+
+              <p className="mt-4 max-w-xl text-sm sm:text-base text-charcoal/70 leading-relaxed">
+                Update your treasure's information, collection location or
+                sharing schedule.
+              </p>
+
+              <p className="mt-4 text-xs text-charcoal/60">
+                Fields marked with an asterisk (*) are required.
+              </p>
+            </header>
+
+            {/* Editing restriction notice */}
+
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-sage/20 bg-sage/10 p-4 sm:p-5">
+              <Info
+                className="w-6 h-6 shrink-0 text-forest"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+
+              <div>
+                <p className="text-sm font-bold text-forest">
+                  A little reminder
+                </p>
+
+                <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+                  You can edit your treasure until it receives its first
+                  request. This helps keep sharing fair for everyone.
+                </p>
+              </div>
+            </div>
+
+            {/* Edit listing form */}
+
+            <form
+              onSubmit={handleUpdateListing}
+              aria-busy={isSubmitting}
+              className="flex flex-col gap-6"
+            >
+              <fieldset
+                disabled={isSubmitting}
+                className="min-w-0 flex flex-col gap-6 disabled:opacity-70"
+              >
+                <ListingBasicInfo
+                  listingData={listingData}
+                  setListingData={setListingData}
+                />
+
+                <ListingImageUpload
+                  image={image}
+                  setImage={setImage}
+                  existingImageUrl={existingImageUrl}
+                />
+
+                <CollectionLocationPicker
+                  listingData={listingData}
+                  setListingData={setListingData}
+                  selectedPosition={selectedPosition}
+                  setSelectedPosition={setSelectedPosition}
+                  loggedUser={loggedUser}
+                  disabled={isSubmitting}
+                />
+
+                <ListingDeadlines
+                  requestWindow={requestWindow}
+                  setRequestWindow={setRequestWindow}
+                  customRequestDeadline={customRequestDeadline}
+                  setCustomRequestDeadline={setCustomRequestDeadline}
+                  collectionDeadline={collectionDeadline}
+                  setCollectionDeadline={setCollectionDeadline}
+                />
+              </fieldset>
+
+              {/* Submission error */}
+
+              {submissionErrorMessage && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                >
+                  <CircleAlert
+                    className="w-5 h-5 shrink-0"
+                    aria-hidden="true"
+                  />
+
+                  <p>{submissionErrorMessage}</p>
+                </div>
+              )}
+
+              {/* Form actions */}
+
+              <div className="flex flex-col-reverse sm:flex-row gap-3">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => navigate(`/listings/${listingId}`)}
+                  className={`${outlineButtonClasses} sm:w-1/3`}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-4 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <LoaderCircle
+                        className="w-5 h-5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Saving changes...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5" aria-hidden="true" />
+                      Save changes
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Community message */}
+
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <HeartHandshake
+                className="w-5 h-5 shrink-0 text-terracotta"
+                aria-hidden="true"
+              />
+
+              <p className="text-center font-heading italic text-sm text-forest">
+                We Have More When We Share.
+              </p>
+            </div>
+          </>
+        )}
+      </div>
     </main>
   );
 }

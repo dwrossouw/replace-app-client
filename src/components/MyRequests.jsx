@@ -1,4 +1,15 @@
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+
+import {
+  HandHeart,
+  LoaderCircle,
+  CircleAlert,
+  RotateCcw,
+  Compass,
+} from "lucide-react";
+
 import service from "../services/index.services";
 import MyRequestCard from "./MyRequestCard";
 
@@ -6,50 +17,191 @@ function MyRequests() {
   const [claims, setClaims] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const getMyClaims = async () => {
+  const getMyClaims = useCallback(async (signal) => {
     setErrorMessage(null);
     setIsLoading(true);
 
     try {
-      const response = await service.get("/users/me/claims");
-      setClaims(response.data);
+      const response = await service.get(
+        "/users/me/claims",
+        { signal },
+      );
+
+      if (!signal.aborted) {
+        setClaims(response.data);
+      }
     } catch (error) {
+      if (signal.aborted) return;
+
       setErrorMessage(
         error.response?.data?.message ||
-          "Unable to retrieve your requests."
+          "Unable to retrieve your requests.",
       );
     } finally {
-      setIsLoading(false);
+      if (!signal.aborted) {
+        setIsLoading(false);
+      }
     }
-  };
-
-  useEffect(() => {
-    getMyClaims();
   }, []);
 
-  if (isLoading) {
-    return <p>Loading your requests...</p>;
-  }
+  useEffect(() => {
+    const controller = new AbortController();
 
-  if (errorMessage) {
-    return <p role="alert">{errorMessage}</p>;
-  }
+    getMyClaims(controller.signal);
+
+    return () => controller.abort();
+  }, [getMyClaims, refreshKey]);
 
   return (
-    <div>
-      <h2>My Requests</h2>
-      <p>Keep track of the treasures you've requested.</p>
+    <div className="flex flex-col gap-6">
 
-      {claims.length === 0 ? (
-        <p>You haven't requested any treasures yet.</p>
-      ) : (
+      {/* Section heading */}
+
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
         <div>
-          {claims.map((claim) => (
-            <MyRequestCard key={claim._id} claim={claim} />
-          ))}
+
+          <h2 className="text-2xl sm:text-3xl font-bold">
+            Your treasure requests
+          </h2>
+
+          <p className="mt-2 text-sm text-charcoal/70">
+            Follow your requests from discovery to collection.
+          </p>
+
         </div>
+
+        {!isLoading && !errorMessage && (
+          <span className="w-fit rounded-full bg-sage/15 px-4 py-2 text-sm font-bold text-forest">
+            {claims.length}{" "}
+            {claims.length === 1 ? "request" : "requests"}
+          </span>
+        )}
+
+      </header>
+
+      {isLoading ? (
+
+        /* Loading state */
+
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-sage/20 bg-white px-6 py-16"
+        >
+
+          <LoaderCircle
+            className="w-10 h-10 text-sage animate-spin"
+            aria-hidden="true"
+          />
+
+          <p className="text-sm font-bold text-forest">
+            Loading your requests...
+          </p>
+
+        </div>
+
+      ) : errorMessage ? (
+
+        /* Error state */
+
+        <div className="flex flex-col items-center gap-4 rounded-3xl border border-sage/20 bg-white p-8 text-center">
+
+          <CircleAlert
+            className="w-10 h-10 text-red-600"
+            aria-hidden="true"
+          />
+
+          <h3 className="text-xl font-bold">
+            Unable to load your requests
+          </h3>
+
+          <p
+            role="alert"
+            className="text-sm text-charcoal/70"
+          >
+            {errorMessage}
+          </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              setRefreshKey((previous) => previous + 1)
+            }
+            className="inline-flex items-center gap-2 rounded-xl border border-sage/40 px-5 py-3 text-sm font-bold text-forest hover:bg-sage/10 transition-colors cursor-pointer"
+          >
+
+            <RotateCcw
+              className="w-4 h-4"
+              aria-hidden="true"
+            />
+
+            Try again
+
+          </button>
+
+        </div>
+
+      ) : claims.length === 0 ? (
+
+        /* Empty state */
+
+        <div className="flex flex-col items-center gap-5 rounded-3xl border-2 border-dashed border-sage/30 bg-white px-6 py-14 text-center">
+
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-sage/15">
+
+            <HandHeart
+              className="w-10 h-10 text-forest"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+
+          </div>
+
+          <h3 className="text-2xl font-bold">
+            Good things are waiting to be discovered.
+          </h3>
+
+          <p className="max-w-md text-sm text-charcoal/70 leading-relaxed">
+            You haven't requested any treasures yet.
+            Explore your neighbourhood and discover
+            something that could find a new home with you.
+          </p>
+
+          <Link
+            to="/explore"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3 font-bold text-cream hover:bg-forest/90 transition-colors"
+          >
+
+            <Compass
+              className="w-5 h-5"
+              aria-hidden="true"
+            />
+
+            Explore treasures
+
+          </Link>
+
+        </div>
+
+      ) : (
+
+        /* Requests grid */
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+
+          {claims.map((claim) => (
+            <MyRequestCard
+              key={claim._id}
+              claim={claim}
+            />
+          ))}
+
+        </div>
+
       )}
+
     </div>
   );
 }

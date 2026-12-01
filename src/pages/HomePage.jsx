@@ -1,6 +1,4 @@
-import HeroSection from "../components/HeroSection";
-import HowItWorksSection from "../components/HowItWorks";
-import MissionSection from "../components/MissionSection";
+import { HeroSection, HowItWorksSection, MissionSection, CommunityBenefitsSection, CallToActionSection } from "../components/HomePageSections";
 
 function HomePage() {
   return (
@@ -8,6 +6,8 @@ function HomePage() {
       <HeroSection />
       <HowItWorksSection />
       <MissionSection />
+      <CommunityBenefitsSection />
+      <CallToActionSection />
     </main>
   );
 }

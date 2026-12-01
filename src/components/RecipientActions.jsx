@@ -1,57 +1,208 @@
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+
+import {
+  HeartHandshake,
+  LoaderCircle,
+  CircleAlert,
+  RotateCcw,
+  Clock,
+  CheckCircle2,
+  PartyPopper,
+  Compass,
+  Info,
+  Gift,
+} from "lucide-react";
+
 import service from "../services/index.services";
 import RequestForm from "./RequestForm";
 import { formatDate } from "../utils/formatDate";
 import CollectionDetails from "./CollectionDetails";
 
+const claimStatusStyles = {
+  pending: {
+    label: "Pending",
+    classes: "bg-amber-100 text-amber-800",
+  },
+  selected: {
+    label: "Awaiting confirmation",
+    classes: "bg-amber-100 text-amber-800",
+  },
+  confirmed: {
+    label: "Confirmed",
+    classes: "bg-sage/20 text-forest",
+  },
+  completed: {
+    label: "Collected",
+    classes: "bg-forest text-cream",
+  },
+  withdrawn: {
+    label: "Withdrawn",
+    classes: "bg-gray-100 text-gray-600",
+  },
+  declined: {
+    label: "Declined",
+    classes: "bg-gray-100 text-gray-600",
+  },
+  expired: {
+    label: "Expired",
+    classes: "bg-gray-100 text-gray-600",
+  },
+  cancelled: {
+    label: "Cancelled",
+    classes: "bg-red-100 text-red-700",
+  },
+  not_selected: {
+    label: "Not selected",
+    classes: "bg-gray-100 text-gray-600",
+  },
+};
+
+const closedClaimMessages = {
+  withdrawn: {
+    title: "Your request has been withdrawn",
+    description:
+      "You no longer have an active request for this treasure.",
+  },
+  declined: {
+    title: "Collection declined",
+    description:
+      "You have declined the opportunity to collect this treasure.",
+  },
+  expired: {
+    title: "Your request has expired",
+    description:
+      "The confirmation window has passed. Keep exploring your community for more treasures.",
+  },
+  cancelled: {
+    title: "Your request has been cancelled",
+    description:
+      "This request is no longer active. There are always more treasures to discover.",
+  },
+  not_selected: {
+    title: "This treasure has found a new home.",
+    description:
+      "Thank you for your interest. Keep exploring your community for more treasures!",
+  },
+};
+
 function RecipientActions({ listingDetails, onSuccess }) {
   const listingId = listingDetails._id;
 
+  // Claim states
+
   const [myClaim, setMyClaim] = useState(null);
   const [isClaimLoading, setIsClaimLoading] = useState(true);
-  const [claimErrorMessage, setClaimErrorMessage] = useState(null);
-  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [claimErrorMessage, setClaimErrorMessage] =
+    useState(null);
+
+  const [showRequestForm, setShowRequestForm] =
+    useState(false);
+
+  // Confirmation states
 
   const [isConfirming, setIsConfirming] = useState(false);
+
   const [confirmationErrorMessage, setConfirmationErrorMessage] =
     useState(null);
 
   // Retrieve the recipient's existing claim
-  const getMyClaim = async () => {
+
+  const getMyClaim = useCallback(async (signal) => {
     setClaimErrorMessage(null);
     setIsClaimLoading(true);
     setMyClaim(null);
 
     try {
-      const response = await service.get("/users/me/claims");
+      const response = await service.get(
+        "/users/me/claims",
+        { signal },
+      );
 
       const existingClaim = response.data.find(
         (claim) => claim.listing?._id === listingId,
       );
 
-      setMyClaim(existingClaim || null);
+      if (!signal?.aborted) {
+        setMyClaim(existingClaim || null);
+      }
     } catch (error) {
+      if (signal?.aborted) return;
+
       setClaimErrorMessage(
-        error.response?.data?.message || "Unable to retrieve your claim.",
+        error.response?.data?.message ||
+          "Unable to retrieve your claim.",
       );
     } finally {
-      setIsClaimLoading(false);
+      if (!signal?.aborted) {
+        setIsClaimLoading(false);
+      }
     }
-  };
+  }, [listingId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setShowRequestForm(false);
+    setConfirmationErrorMessage(null);
+
+    getMyClaim(controller.signal);
+
+    return () => controller.abort();
+  }, [getMyClaim]);
+
+  // Listing deadlines
+
+  const deadline = new Date(
+    listingDetails.requestDeadline,
+  );
+
+  const collectionDeadline = new Date(
+    listingDetails.collectionDeadline,
+  );
+
+  // Determine whether the recipient can submit a request
+
+  const canRequest =
+    listingDetails.status === "available" &&
+    listingDetails.requestsOpen &&
+    deadline.getTime() > Date.now() &&
+    collectionDeadline.getTime() > Date.now() &&
+    !isClaimLoading &&
+    !claimErrorMessage &&
+    !myClaim;
+
+  // Determine whether the recipient can confirm their claim
+
+  const canConfirm =
+    myClaim?.status === "selected" &&
+    listingDetails.status === "available" &&
+    !listingDetails.requestsOpen &&
+    new Date(myClaim.confirmationDeadline).getTime() >
+      Date.now() &&
+    collectionDeadline.getTime() > Date.now();
 
   // Refresh the claim after submitting a request
-  const handleClaimSuccess = () => {
+
+  const handleClaimSuccess = async () => {
     setShowRequestForm(false);
-    getMyClaim();
+
+    await getMyClaim();
   };
 
   // Confirm the selected claim
+
   const handleConfirmClaim = async () => {
+    if (!canConfirm || isConfirming) return;
+
     setConfirmationErrorMessage(null);
     setIsConfirming(true);
 
     try {
-      await service.patch(`/claims/${myClaim._id}/confirm`);
+      await service.patch(
+        `/claims/${myClaim._id}/confirm`,
+      );
 
       await getMyClaim();
       await onSuccess();
@@ -65,109 +216,469 @@ function RecipientActions({ listingDetails, onSuccess }) {
     }
   };
 
-  useEffect(() => {
-    getMyClaim();
-  }, [listingId]);
+  // Retrieve claim status information
 
-  // Listing deadlines
-  const deadline = new Date(listingDetails.requestDeadline);
-  const collectionDeadline = new Date(listingDetails.collectionDeadline);
+  const status = myClaim
+    ? claimStatusStyles[myClaim.status] || {
+        label: myClaim.status,
+        classes: "bg-gray-100 text-gray-600",
+      }
+    : null;
 
-  // Determine whether the recipient can submit a request
-  const canRequest =
-    listingDetails.status === "available" &&
-    listingDetails.requestsOpen &&
-    deadline.getTime() > Date.now() &&
-    collectionDeadline.getTime() > Date.now() &&
-    !isClaimLoading &&
-    !claimErrorMessage &&
-    !myClaim;
-
-  // Determine whether the recipient can confirm their claim
-  const canConfirm =
-    myClaim?.status === "selected" &&
-    listingDetails.status === "available" &&
-    !listingDetails.requestsOpen &&
-    new Date(myClaim.confirmationDeadline).getTime() > Date.now() &&
-    collectionDeadline.getTime() > Date.now();
+  const closedClaim = myClaim
+    ? closedClaimMessages[myClaim.status]
+    : null;
 
   return (
-    <div>
-      {isClaimLoading ? (
-        <p>Checking your requests...</p>
-      ) : claimErrorMessage ? (
-        <p role="alert">{claimErrorMessage}</p>
-      ) : myClaim ? (
+    <div className="flex flex-col gap-6">
+
+      {/* Recipient panel heading */}
+
+      <header className="flex items-start gap-4">
+
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sage/15">
+
+          <HeartHandshake
+            className="w-6 h-6 text-forest"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+
+        </div>
+
         <div>
-          <p>Your request status: {myClaim.status}</p>
+          <h2 className="text-xl sm:text-2xl font-bold">
+            Your treasure journey
+          </h2>
+
+          <p className="mt-1 text-sm text-charcoal/70">
+            Good things happen when we share.
+          </p>
+        </div>
+
+      </header>
+
+      {isClaimLoading ? (
+
+        /* Claim loading state */
+
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-cream px-5 py-10"
+        >
+
+          <LoaderCircle
+            className="w-8 h-8 text-sage animate-spin"
+            aria-hidden="true"
+          />
+
+          <p className="text-sm font-bold text-forest">
+            Checking your requests...
+          </p>
+
+        </div>
+
+      ) : claimErrorMessage ? (
+
+        /* Claim retrieval error */
+
+        <div className="flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-5">
+
+          <div
+            role="alert"
+            className="flex items-start gap-3 text-sm text-red-700"
+          >
+            <CircleAlert
+              className="w-5 h-5 shrink-0"
+              aria-hidden="true"
+            />
+
+            <p>{claimErrorMessage}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => getMyClaim()}
+            disabled={isConfirming}
+            className="inline-flex self-start items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RotateCcw
+              className="w-4 h-4"
+              aria-hidden="true"
+            />
+
+            Try again
+          </button>
+
+        </div>
+
+      ) : myClaim ? (
+
+        /* Existing claim */
+
+        <div className="flex flex-col gap-5">
+
+          {/* Claim status */}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+
+            <p className="text-sm font-bold text-charcoal/70">
+              Your request status
+            </p>
+
+            <span
+              className={`rounded-full px-3 py-1.5 text-xs font-bold ${status.classes}`}
+            >
+              {status.label}
+            </span>
+
+          </div>
+
+          {/* Pending request */}
+
+          {myClaim.status === "pending" && (
+            <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+
+              <Clock
+                className="w-7 h-7 shrink-0 text-amber-700"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h3 className="text-lg font-bold text-amber-900">
+                  Your request has been received!
+                </h3>
+
+                <p className="mt-2 text-sm text-charcoal/80 leading-relaxed">
+                  The giver will review the requests and
+                  choose a recipient. Thank you for your
+                  patience.
+                </p>
+              </div>
+
+            </div>
+          )}
+
+          {/* Selected recipient */}
 
           {myClaim.status === "selected" && (
-            <div>
-              <h3>You've been selected!</h3>
+            <div className="flex flex-col gap-5 rounded-2xl border border-sage/30 bg-sage/10 p-5 sm:p-6">
 
-              <p>The giver has chosen you to receive this treasure.</p>
+              <div className="flex items-start gap-3">
 
-              <p>Confirm before: {formatDate(myClaim.confirmationDeadline)}</p>
+                <PartyPopper
+                  className="w-8 h-8 shrink-0 text-terracotta"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <h3 className="text-xl font-bold">
+                    You've been selected!
+                  </h3>
+
+                  <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+                    Wonderful news! The giver has chosen
+                    you to receive this treasure.
+                  </p>
+                </div>
+
+              </div>
+
+              {/* Confirmation deadline */}
+
+              {myClaim.confirmationDeadline && (
+                <div className="flex items-center gap-3 rounded-xl border border-sage/20 bg-white p-4">
+
+                  <Clock
+                    className="w-6 h-6 shrink-0 text-terracotta"
+                    aria-hidden="true"
+                  />
+
+                  <div>
+                    <p className="text-xs font-bold text-charcoal/60">
+                      Confirm before
+                    </p>
+
+                    <p className="mt-1 text-sm font-bold text-forest">
+                      {formatDate(
+                        myClaim.confirmationDeadline,
+                      )}
+                    </p>
+                  </div>
+
+                </div>
+              )}
+
+              {/* Confirm collection */}
 
               {canConfirm ? (
-                <button onClick={handleConfirmClaim} disabled={isConfirming}>
-                  {isConfirming ? "Confirming..." : "Confirm collection"}
+                <button
+                  type="button"
+                  onClick={handleConfirmClaim}
+                  disabled={isConfirming}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+                >
+                  {isConfirming ? (
+                    <>
+                      <LoaderCircle
+                        className="w-5 h-5 animate-spin"
+                        aria-hidden="true"
+                      />
+
+                      Confirming...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2
+                        className="w-5 h-5"
+                        aria-hidden="true"
+                      />
+
+                      Confirm collection
+                    </>
+                  )}
                 </button>
               ) : (
-                <p>This request is no longer eligible for confirmation.</p>
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+
+                  <CircleAlert
+                    className="w-5 h-5 shrink-0"
+                    aria-hidden="true"
+                  />
+
+                  <p>
+                    This request is no longer eligible
+                    for confirmation.
+                  </p>
+
+                </div>
               )}
+
+              {/* Confirmation error */}
 
               {confirmationErrorMessage && (
-                <p role="alert">{confirmationErrorMessage}</p>
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                >
+
+                  <CircleAlert
+                    className="w-5 h-5 shrink-0"
+                    aria-hidden="true"
+                  />
+
+                  <p>{confirmationErrorMessage}</p>
+
+                </div>
               )}
+
             </div>
           )}
+
+          {/* Confirmed recipient */}
 
           {myClaim.status === "confirmed" && (
-            <div>
-              <h3>Collection confirmed!</h3>
-              <p>This treasure has been reserved for you.</p>
+            <div className="flex flex-col gap-5">
+
+              <div className="flex items-start gap-4 rounded-2xl border border-sage/30 bg-sage/10 p-5 sm:p-6">
+
+                <CheckCircle2
+                  className="w-8 h-8 shrink-0 text-forest"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <h3 className="text-xl font-bold">
+                    Collection confirmed!
+                  </h3>
+
+                  <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+                    This treasure has been reserved for
+                    you. Your private collection details
+                    are now available.
+                  </p>
+                </div>
+
+              </div>
+
               <CollectionDetails listingId={listingId} />
+
             </div>
           )}
+
+          {/* Successfully completed gift */}
 
           {myClaim.status === "completed" && (
-            <div>
-              <h3>Collection successfully completed!</h3>
-              <p>
-                We hope you enjoy your treasure. Thank you for being part of the
-                RePlace community!
+            <div className="rounded-2xl border border-sage/30 bg-sage/10 px-5 py-8 text-center">
+
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sage/20">
+
+                <HeartHandshake
+                  className="w-8 h-8 text-forest"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold">
+                A treasure has found its new home!
+              </h3>
+
+              <p className="mx-auto mt-3 max-w-lg text-sm text-charcoal/70 leading-relaxed">
+                We hope you enjoy your treasure. Thank
+                you for being part of the RePlace
+                community!
               </p>
+
+              <p className="mt-5 font-heading italic font-medium text-forest">
+                We Have More When We Share.
+              </p>
+
             </div>
           )}
 
-          {myClaim.status === "not_selected" && (
-            <div>
-              <h3>This treasure has found a new home.</h3>
-              <p>
-                Thank you for your interest. Keep exploring your community for
-                more treasures!
-              </p>
+          {/* Inactive or unsuccessful claims */}
+
+          {closedClaim && (
+            <div className="flex flex-col gap-4 rounded-2xl border border-sage/20 bg-cream p-5 sm:p-6">
+
+              <div className="flex items-start gap-3">
+
+                <Gift
+                  className="w-7 h-7 shrink-0 text-sage"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+
+                <div>
+                  <h3 className="text-lg font-bold">
+                    {closedClaim.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+                    {closedClaim.description}
+                  </p>
+                </div>
+
+              </div>
+
+              <Link
+                to="/explore"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors"
+              >
+                <Compass
+                  className="w-5 h-5"
+                  aria-hidden="true"
+                />
+
+                Explore more treasures
+              </Link>
+
             </div>
           )}
+
         </div>
+
       ) : canRequest ? (
-        <div>
-          {showRequestForm ? (
-            <RequestForm
-              listingDetails={listingDetails}
-              onCancel={() => setShowRequestForm(false)}
-              onSuccess={handleClaimSuccess}
-            />
-          ) : (
-            <button onClick={() => setShowRequestForm(true)}>
+
+        /* New request */
+
+        showRequestForm ? (
+          <RequestForm
+            listingDetails={listingDetails}
+            onCancel={() => setShowRequestForm(false)}
+            onSuccess={handleClaimSuccess}
+          />
+        ) : (
+          <div className="flex flex-col gap-5">
+
+            <div>
+              <h3 className="text-xl font-bold">
+                Give this treasure a new home
+              </h3>
+
+              <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+                Interested in this treasure? Send a
+                request to the community member who
+                shared it.
+              </p>
+            </div>
+
+            <div className="flex items-start gap-3 rounded-xl bg-cream p-4">
+
+              <Info
+                className="w-5 h-5 shrink-0 text-sage"
+                aria-hidden="true"
+              />
+
+              <p className="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
+                Submitting a request does not guarantee
+                that you will receive the treasure.
+                The giver will choose a recipient.
+              </p>
+
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRequestForm(true)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+            >
+              <HeartHandshake
+                className="w-5 h-5"
+                aria-hidden="true"
+              />
+
               Request this treasure
             </button>
-          )}
-        </div>
+
+          </div>
+        )
+
       ) : (
-        <p>No longer accepting requests</p>
+
+        /* Requests closed */
+
+        <div className="flex items-start gap-4 rounded-2xl border border-sage/20 bg-cream p-5 sm:p-6">
+
+          <Clock
+            className="w-7 h-7 shrink-0 text-sage"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+
+          <div>
+            <h3 className="text-lg font-bold">
+              Requests are now closed
+            </h3>
+
+            <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
+              This treasure is no longer accepting new
+              requests. Keep exploring your community
+              for more treasures.
+            </p>
+
+            <Link
+              to="/explore"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-terracotta transition-colors"
+            >
+              <Compass
+                className="w-4 h-4"
+                aria-hidden="true"
+              />
+
+              Explore more treasures
+            </Link>
+          </div>
+
+        </div>
+
       )}
+
     </div>
   );
 }

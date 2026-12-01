@@ -1,4 +1,4 @@
-import { categories } from "../utils/cagegories";
+import { categories } from "../utils/categories";
 
 function ListingBasicInfo({ listingData, setListingData }) {
   const handleChange = (event) => {

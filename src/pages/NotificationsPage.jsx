@@ -1,5 +1,6 @@
+import { useContext, useEffect } from "react";
 import NotificationCard from "../components/NotificationCard";
-import useNotifications from "../hooks/useNotifications";
+import { NotificationContext } from "../context/notification.context";
 
 function NotificationsPage() {
   const {
@@ -13,7 +14,11 @@ function NotificationsPage() {
     getNotifications,
     markAsRead,
     markAllAsRead,
-  } = useNotifications();
+  } = useContext(NotificationContext);
+
+  useEffect(() => {
+  getNotifications();
+}, [getNotifications]);
 
   return (
     <main>

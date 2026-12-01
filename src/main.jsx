@@ -3,12 +3,15 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import { AuthWrapper } from "./context/auth.context.jsx";
-import "leaflet/dist/leaflet.css"
+import "leaflet/dist/leaflet.css";
+import { NotificationWrapper } from "./context/notification.context.jsx";
 
 createRoot(document.getElementById("root")).render(
-  <AuthWrapper>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </AuthWrapper>,
+  <BrowserRouter>
+    <AuthWrapper>
+      <NotificationWrapper>
+        <App />
+      </NotificationWrapper>
+    </AuthWrapper>
+  </BrowserRouter>,
 );

@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -18,10 +17,10 @@ import {
   HeartHandshake,
   Check,
   ChevronRight,
-  LoaderCircle,
 } from "lucide-react";
 
 import { formatDate } from "../utils/formatDate";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const notificationConfig = {
   new_claim: {
@@ -124,8 +123,7 @@ function NotificationCard({
     };
   }, []);
 
-  const config =
-    notificationConfig[notification.type] || defaultConfig;
+  const config = notificationConfig[notification.type] || defaultConfig;
 
   const Icon = config.icon;
 
@@ -175,70 +173,48 @@ function NotificationCard({
   return (
     <article
       className={`flex min-w-0 flex-col gap-3 rounded-2xl border p-4 sm:p-5 shadow-sm transition-shadow duration-200 hover:shadow-md ${
-        isUnread
-          ? "border-sage/50 bg-[#F0F5EF]"
-          : "border-sage/20 bg-white"
+        isUnread ? "border-sage/50 bg-[#F0F5EF]" : "border-sage/20 bg-white"
       }`}
     >
-
       {/* Notification overview */}
 
       <div className="flex items-start gap-3 sm:gap-4">
-
         {/* Notification icon */}
 
         <div
           className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl ${config.iconClasses}`}
         >
-
           <Icon
             className="h-5 w-5 sm:h-6 sm:w-6"
             strokeWidth={1.7}
             aria-hidden="true"
           />
-
         </div>
 
         {/* Notification information */}
 
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-
           {/* Heading and read status */}
 
           <div className="flex flex-wrap items-start justify-between gap-2">
-
             <h3 className="min-w-0 text-base sm:text-lg font-bold text-forest wrap-break-word">
               {config.heading}
             </h3>
 
             {isUnread ? (
-
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-forest">
-
                 <span
                   className="h-2 w-2 rounded-full bg-terracotta"
                   aria-hidden="true"
                 />
-
                 Unread
-
               </span>
-
             ) : (
-
               <span className="inline-flex shrink-0 items-center gap-1 text-xs text-charcoal/50">
-
-                <Check
-                  className="h-3.5 w-3.5"
-                  aria-hidden="true"
-                />
-
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 Read
-
               </span>
-
             )}
-
           </div>
 
           {/* Notification message */}
@@ -250,71 +226,47 @@ function NotificationCard({
           {/* Notification timestamp */}
 
           <p className="flex items-center gap-1.5 text-xs text-charcoal/60">
-
             <Clock
               className="h-3.5 w-3.5 shrink-0 text-sage"
               aria-hidden="true"
             />
 
             {formatDate(notification.createdAt)}
-
           </p>
-
         </div>
-
       </div>
 
       {/* Notification actions */}
 
       {(listingPath || isUnread) && (
-
         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-sage/20 pt-3">
-
           {/* Mark as read */}
 
           {isUnread && (
-
             <button
               type="button"
               disabled={isProcessing || isNavigating}
               onClick={() => markAsRead(notification._id)}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-bold text-forest hover:bg-sage/15 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
-
               {isMarkingAsRead && !isNavigating ? (
-
-                <LoaderCircle
-                  className="h-4 w-4 animate-spin"
-                  aria-hidden="true"
-                />
-
+                <LoadingSpinner variant="inline" message="Marking as read..." />
               ) : (
-
-                <Check
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
-
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Mark as read
+                </>
               )}
-
-              {isMarkingAsRead && !isNavigating
-                ? "Marking as read..."
-                : "Mark as read"}
-
             </button>
-
           )}
 
           {/* View treasure */}
 
           {listingPath && (
-
             <Link
               to={listingPath}
               onClick={handleViewTreasure}
-              aria-disabled={
-                isUnread && (isProcessing || isNavigating)
-              }
+              aria-disabled={isUnread && (isProcessing || isNavigating)}
               className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
                 isUnread
                   ? "bg-forest text-cream hover:bg-forest/90"
@@ -325,35 +277,21 @@ function NotificationCard({
                   : ""
               }`}
             >
-
-              {isNavigating
-                ? "Opening treasure..."
-                : "View treasure"}
-
               {isNavigating ? (
-
-                <LoaderCircle
-                  className="h-4 w-4 animate-spin"
-                  aria-hidden="true"
+                <LoadingSpinner
+                  variant="inline"
+                  message="Opening treasure..."
                 />
-
               ) : (
-
-                <ChevronRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
-
+                <>
+                  View treasure
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </>
               )}
-
             </Link>
-
           )}
-
         </div>
-
       )}
-
     </article>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -7,17 +6,16 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  LoaderCircle,
   CircleAlert,
 } from "lucide-react";
 
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import AuthLayout from "../components/AuthLayout";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 // Reusable form styles
-const labelClasses =
-  "block text-sm font-bold text-forest mb-2";
+const labelClasses = "block text-sm font-bold text-forest mb-2";
 
 const inputClasses =
   "w-full rounded-xl border border-sage/40 bg-white py-3 pl-11 pr-4 text-charcoal placeholder:text-charcoal/40 outline-none transition-all duration-200 focus:border-sage focus:ring-2 focus:ring-sage/30 disabled:opacity-60";
@@ -63,17 +61,14 @@ function LoginPage() {
       if (isAuthenticated) {
         navigate("/explore", { replace: true });
       } else {
-        setErrorMessage(
-          "Unable to verify your session. Please try again.",
-        );
+        setErrorMessage("Unable to verify your session. Please try again.");
       }
     } catch (error) {
       if (error.response?.status >= 500) {
         setErrorMessage("Something went wrong. Please try again.");
       } else {
         setErrorMessage(
-          error.response?.data?.message ||
-            "Unable to complete your request.",
+          error.response?.data?.message || "Unable to complete your request.",
         );
       }
     } finally {
@@ -84,33 +79,25 @@ function LoginPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-6">
-
         <header className="text-center lg:text-left">
           <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
             Welcome back!
           </h1>
 
           <p className="mt-3 text-sm sm:text-base text-charcoal/70 leading-relaxed">
-            Your community is waiting. Log in to continue
-            sharing and discovering treasures.
+            Your community is waiting. Log in to continue sharing and
+            discovering treasures.
           </p>
         </header>
 
-        <form
-          onSubmit={handleLogin}
-          className="flex flex-col gap-5"
-        >
-
+        <form onSubmit={handleLogin} className="flex flex-col gap-5">
           <div>
             <label htmlFor="email" className={labelClasses}>
               Email address
             </label>
 
             <div className="relative">
-              <Mail
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <Mail className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="email"
@@ -133,10 +120,7 @@ function LoginPage() {
             </label>
 
             <div className="relative">
-              <LockKeyhole
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <LockKeyhole className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="password"
@@ -153,25 +137,15 @@ function LoginPage() {
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowPassword((previous) => !previous)
-                }
+                onClick={() => setShowPassword((previous) => !previous)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-sage hover:text-forest transition-colors focus-visible:outline-2 focus-visible:outline-forest cursor-pointer"
-                aria-label={
-                  showPassword ? "Hide password" : "Show password"
-                }
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-controls="password"
               >
                 {showPassword ? (
-                  <EyeOff
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                  />
+                  <EyeOff className="w-5 h-5" aria-hidden="true" />
                 ) : (
-                  <Eye
-                    className="w-5 h-5"
-                    aria-hidden="true"
-                  />
+                  <Eye className="w-5 h-5" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -182,10 +156,7 @@ function LoginPage() {
               role="alert"
               className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
-              <CircleAlert
-                className="w-5 h-5 shrink-0"
-                aria-hidden="true"
-              />
+              <CircleAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
 
               <p>{errorMessage}</p>
             </div>
@@ -197,26 +168,14 @@ function LoginPage() {
             className="w-full flex items-center justify-center gap-3 rounded-xl bg-forest text-cream font-bold px-6 py-3.5 hover:bg-forest/90 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest cursor-pointer"
           >
             {isSubmitting ? (
-              <>
-                <LoaderCircle
-                  className="w-5 h-5 animate-spin"
-                  aria-hidden="true"
-                />
-
-                Logging in...
-              </>
+              <LoadingSpinner variant="inline" message="Logging in..." />
             ) : (
               <>
                 Log in
-
-                <ArrowRight
-                  className="w-5 h-5"
-                  aria-hidden="true"
-                />
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </>
             )}
           </button>
-
         </form>
 
         <p className="text-center text-sm text-charcoal/70">
@@ -228,7 +187,6 @@ function LoginPage() {
             Join your community
           </Link>
         </p>
-
       </div>
     </AuthLayout>
   );

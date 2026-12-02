@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Gift,
   HeartHandshake,
-  LoaderCircle,
   CircleAlert,
 } from "lucide-react";
 
@@ -16,6 +15,7 @@ import ListingBasicInfo from "../components/ListingBasicInfo";
 import ListingImageUpload from "../components/ListingImageUpload";
 import CollectionLocationPicker from "../components/CollectionLocationPicker";
 import ListingDeadlines from "../components/ListingDeadlines";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 function CreateListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -38,18 +38,15 @@ function CreateListingPage() {
 
   // Collection location
 
-  const [selectedPosition, setSelectedPosition] =
-    useState(null);
+  const [selectedPosition, setSelectedPosition] = useState(null);
 
   // Deadlines
 
   const [requestWindow, setRequestWindow] = useState("24");
 
-  const [customRequestDeadline, setCustomRequestDeadline] =
-    useState("");
+  const [customRequestDeadline, setCustomRequestDeadline] = useState("");
 
-  const [collectionDeadline, setCollectionDeadline] =
-    useState("");
+  const [collectionDeadline, setCollectionDeadline] = useState("");
 
   // Submission
 
@@ -72,39 +69,28 @@ function CreateListingPage() {
       !listingData.category ||
       !listingData.neighbourhood.trim()
     ) {
-      setErrorMessage(
-        "Please complete all required fields.",
-      );
+      setErrorMessage("Please complete all required fields.");
       return;
     }
 
     // Validate quantity
 
-    if (
-      !Number.isInteger(listingData.quantity) ||
-      listingData.quantity < 1
-    ) {
-      setErrorMessage(
-        "Quantity must be a positive whole number.",
-      );
+    if (!Number.isInteger(listingData.quantity) || listingData.quantity < 1) {
+      setErrorMessage("Quantity must be a positive whole number.");
       return;
     }
 
     // Validate image
 
     if (!image) {
-      setErrorMessage(
-        "Please select an image of your treasure.",
-      );
+      setErrorMessage("Please select an image of your treasure.");
       return;
     }
 
     // Validate collection location
 
     if (!selectedPosition) {
-      setErrorMessage(
-        "Please select a collection location.",
-      );
+      setErrorMessage("Please select a collection location.");
       return;
     }
 
@@ -115,9 +101,7 @@ function CreateListingPage() {
     const requestDate =
       requestWindow === "custom"
         ? new Date(customRequestDeadline)
-        : new Date(
-            now + Number(requestWindow) * 60 * 60 * 1000,
-          );
+        : new Date(now + Number(requestWindow) * 60 * 60 * 1000);
 
     // Calculate collection deadline
 
@@ -136,9 +120,7 @@ function CreateListingPage() {
     // Request deadline must be in the future
 
     if (requestDate.getTime() <= now) {
-      setErrorMessage(
-        "The request deadline must be in the future.",
-      );
+      setErrorMessage("The request deadline must be in the future.");
       return;
     }
 
@@ -163,8 +145,7 @@ function CreateListingPage() {
       category: listingData.category,
       quantity: listingData.quantity,
       neighbourhood: listingData.neighbourhood.trim(),
-      collectionInstructions:
-        listingData.collectionInstructions.trim(),
+      collectionInstructions: listingData.collectionInstructions.trim(),
       collectionLocation: {
         type: "Point",
         coordinates: [longitude, latitude],
@@ -183,10 +164,7 @@ function CreateListingPage() {
     try {
       setIsSubmitting(true);
 
-      const response = await service.post(
-        "/listings",
-        formData,
-      );
+      const response = await service.post("/listings", formData);
 
       navigate(`/listings/${response.data.listingId}`, {
         replace: true,
@@ -203,35 +181,26 @@ function CreateListingPage() {
 
   return (
     <main className="bg-cream px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-
       <div className="mx-auto max-w-3xl">
-
         {/* Back navigation */}
 
         <Link
           to="/explore"
           className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-terracotta transition-colors"
         >
-          <ArrowLeft
-            className="w-5 h-5"
-            aria-hidden="true"
-          />
-
+          <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           Back to explore
         </Link>
 
         {/* Page heading */}
 
         <header className="mb-8 sm:mb-10">
-
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-sage/15">
-
             <Gift
               className="w-8 h-8 text-forest"
               strokeWidth={1.5}
               aria-hidden="true"
             />
-
           </div>
 
           <p className="mb-3 text-xs font-extrabold tracking-widest text-terracotta">
@@ -243,14 +212,13 @@ function CreateListingPage() {
           </h1>
 
           <p className="mt-4 max-w-xl text-sm sm:text-base text-charcoal/70 leading-relaxed">
-            Give something you no longer need a new home
-            and make a little difference in your community.
+            Give something you no longer need a new home and make a little
+            difference in your community.
           </p>
 
           <p className="mt-4 text-xs text-charcoal/60">
             Fields marked with an asterisk (*) are required.
           </p>
-
         </header>
 
         {/* Create listing form */}
@@ -260,21 +228,16 @@ function CreateListingPage() {
           aria-busy={isSubmitting}
           className="flex flex-col gap-6"
         >
-
           <fieldset
             disabled={isSubmitting}
             className="min-w-0 flex flex-col gap-6 disabled:opacity-70"
           >
-
             <ListingBasicInfo
               listingData={listingData}
               setListingData={setListingData}
             />
 
-            <ListingImageUpload
-              image={image}
-              setImage={setImage}
-            />
+            <ListingImageUpload image={image} setImage={setImage} />
 
             <CollectionLocationPicker
               listingData={listingData}
@@ -293,7 +256,6 @@ function CreateListingPage() {
               collectionDeadline={collectionDeadline}
               setCollectionDeadline={setCollectionDeadline}
             />
-
           </fieldset>
 
           {/* Submission error */}
@@ -303,14 +265,9 @@ function CreateListingPage() {
               role="alert"
               className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
-
-              <CircleAlert
-                className="w-5 h-5 shrink-0"
-                aria-hidden="true"
-              />
+              <CircleAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
 
               <p>{errorMessage}</p>
-
             </div>
           )}
 
@@ -321,35 +278,23 @@ function CreateListingPage() {
             disabled={isSubmitting}
             className="flex w-full items-center justify-center gap-3 rounded-xl bg-forest px-6 py-4 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
           >
-
             {isSubmitting ? (
-              <>
-                <LoaderCircle
-                  className="w-5 h-5 animate-spin"
-                  aria-hidden="true"
-                />
-
-                Publishing treasure...
-              </>
+              <LoadingSpinner
+                variant="inline"
+                message="Publishing treasure..."
+              />
             ) : (
               <>
-                <Gift
-                  className="w-5 h-5"
-                  aria-hidden="true"
-                />
-
+                <Gift className="w-5 h-5" aria-hidden="true" />
                 Publish treasure
               </>
             )}
-
           </button>
-
         </form>
 
         {/* Community message */}
 
         <div className="mt-8 flex items-center justify-center gap-2">
-
           <HeartHandshake
             className="w-5 h-5 shrink-0 text-terracotta"
             aria-hidden="true"
@@ -358,11 +303,8 @@ function CreateListingPage() {
           <p className="text-center font-heading italic text-sm text-forest">
             We Have More When We Share.
           </p>
-
         </div>
-
       </div>
-
     </main>
   );
 }

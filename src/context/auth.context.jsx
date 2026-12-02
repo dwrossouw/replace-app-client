@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from "react";
 import service from "../services/index.services";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 // This context makes authentication state and functions available to components.
 const AuthContext = createContext();
@@ -60,7 +61,7 @@ function AuthWrapper(props) {
 
   // Display a loading state until token verification has completed.
   if (isAuthenticating) {
-    return <h2>...Authenticating</h2>;
+    return <div className="min-h-screen flex items-center justify-center bg-cream"><LoadingSpinner variant="page" message="Loading your community..."/></div>;
   }
 
   // Provide authentication values to descendants and render the rest of the app.

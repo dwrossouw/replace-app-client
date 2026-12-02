@@ -1,0 +1,46 @@
+
+/* Ubuntu circle rotation */
+
+.ubuntu-loader-ring {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: ubuntu-rotate 3s linear infinite;
+}
+
+@keyframes ubuntu-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Central heartbeat */
+
+.ubuntu-loader-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ubuntu-heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes ubuntu-heartbeat {
+  0%,
+  100% {
+    transform: scale(0.92);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* Accessibility: respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .ubuntu-loader-ring,
+  .ubuntu-loader-heart {
+    animation: none;
+  }
+}

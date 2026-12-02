@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -8,7 +7,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  LoaderCircle,
   CircleAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -16,10 +14,10 @@ import {
 import service from "../services/index.services";
 import AuthLayout from "../components/AuthLayout";
 import PasswordRequirements from "../components/PasswordRequirements";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 // Reusable form styles
-const labelClasses =
-  "block text-sm font-bold text-forest mb-2";
+const labelClasses = "block text-sm font-bold text-forest mb-2";
 
 const inputClasses =
   "w-full rounded-xl border border-sage/40 bg-white py-3 pl-11 pr-4 text-charcoal placeholder:text-charcoal/40 outline-none transition-all duration-200 focus:border-sage focus:ring-2 focus:ring-sage/30 disabled:opacity-60";
@@ -68,8 +66,7 @@ function SignupPage() {
         setErrorMessage("Something went wrong. Please try again.");
       } else {
         setErrorMessage(
-          error.response?.data?.message ||
-            "Unable to complete your request.",
+          error.response?.data?.message || "Unable to complete your request.",
         );
       }
     } finally {
@@ -80,36 +77,25 @@ function SignupPage() {
   return (
     <AuthLayout>
       <div className="flex flex-col gap-6">
-
-
         <header className="text-center lg:text-left">
           <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
             Join your community
           </h1>
 
           <p className="mt-3 text-sm sm:text-base text-charcoal/70 leading-relaxed">
-            Create your free RePlace account and be part of
-            something meaningful.
+            Create your free RePlace account and be part of something
+            meaningful.
           </p>
         </header>
 
-
-        <form
-          onSubmit={handleSignup}
-          className="flex flex-col gap-5"
-        >
-
-
+        <form onSubmit={handleSignup} className="flex flex-col gap-5">
           <div>
             <label htmlFor="fullName" className={labelClasses}>
               Full name
             </label>
 
             <div className="relative">
-              <UserRound
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <UserRound className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="fullName"
@@ -132,10 +118,7 @@ function SignupPage() {
             </label>
 
             <div className="relative">
-              <UserRound
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <UserRound className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="displayName"
@@ -160,18 +143,13 @@ function SignupPage() {
             </p>
           </div>
 
-      
-
           <div>
             <label htmlFor="email" className={labelClasses}>
               Email address
             </label>
 
             <div className="relative">
-              <Mail
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <Mail className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="email"
@@ -188,18 +166,13 @@ function SignupPage() {
             </div>
           </div>
 
-  
-
           <div>
             <label htmlFor="password" className={labelClasses}>
               Password
             </label>
 
             <div className="relative">
-              <LockKeyhole
-                className={inputIconClasses}
-                aria-hidden="true"
-              />
+              <LockKeyhole className={inputIconClasses} aria-hidden="true" />
 
               <input
                 id="password"
@@ -221,9 +194,7 @@ function SignupPage() {
                 type="button"
                 onClick={() => setShowPassword((previous) => !previous)}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-sage hover:text-forest transition-colors focus-visible:outline-2 focus-visible:outline-forest cursor-pointer"
-                aria-label={
-                  showPassword ? "Hide password" : "Show password"
-                }
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-controls="password"
               >
                 {showPassword ? (
@@ -233,24 +204,19 @@ function SignupPage() {
                 )}
               </button>
             </div>
-            <PasswordRequirements password={password}/>
+            <PasswordRequirements password={password} />
           </div>
-
 
           {errorMessage && (
             <div
               role="alert"
               className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
-              <CircleAlert
-                className="w-5 h-5 shrink-0"
-                aria-hidden="true"
-              />
+              <CircleAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
 
               <p>{errorMessage}</p>
             </div>
           )}
-
 
           <button
             type="submit"
@@ -258,27 +224,18 @@ function SignupPage() {
             className="w-full flex items-center justify-center gap-3 rounded-xl bg-forest text-cream font-bold px-6 py-3.5 hover:bg-forest/90 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest cursor-pointer"
           >
             {isSubmitting ? (
-              <>
-                <LoaderCircle
-                  className="w-5 h-5 animate-spin"
-                  aria-hidden="true"
-                />
-                Creating your account...
-              </>
+              <LoadingSpinner
+                variant="inline"
+                message="Creating your account..."
+              />
             ) : (
               <>
                 Create my account
-
-                <ArrowRight
-                  className="w-5 h-5"
-                  aria-hidden="true"
-                />
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
               </>
             )}
           </button>
-
         </form>
-
 
         <p className="text-center text-sm text-charcoal/70">
           Already a member?{" "}
@@ -290,7 +247,6 @@ function SignupPage() {
           </Link>
         </p>
 
-
         <div className="flex items-start gap-3 rounded-xl bg-sage/10 p-4">
           <ShieldCheck
             className="w-6 h-6 text-forest shrink-0"
@@ -299,11 +255,10 @@ function SignupPage() {
           />
 
           <p className="text-xs text-charcoal/70 leading-relaxed">
-            Your privacy matters. Your full name and email address
-            are not displayed on your public profile.
+            Your privacy matters. Your full name and email address are not
+            displayed on your public profile.
           </p>
         </div>
-
       </div>
     </AuthLayout>
   );

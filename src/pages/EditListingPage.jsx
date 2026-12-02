@@ -14,10 +14,10 @@ import {
   Save,
   Info,
   HeartHandshake,
-  LoaderCircle,
   CircleAlert,
   RotateCcw,
 } from "lucide-react";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 function EditListingPage() {
   const { loggedUser } = useContext(AuthContext);
@@ -324,20 +324,12 @@ function EditListingPage() {
         {isLoading ? (
           /* Loading state */
 
-          <div
-            role="status"
-            className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-sage/20 bg-white px-6 py-16 shadow-sm"
-          >
-            <LoaderCircle
-              className="w-10 h-10 text-sage animate-spin"
-              aria-hidden="true"
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-sage/20 bg-white px-6 py-8 shadow-sm">
+            <LoadingSpinner
+              variant="section"
+              message="Loading your treasure..."
+              description="We're retrieving your existing listing information."
             />
-
-            <h2 className="text-xl font-bold">Loading your treasure...</h2>
-
-            <p className="text-center text-sm text-charcoal/60">
-              We're retrieving your existing listing information.
-            </p>
           </div>
         ) : errorMessage || !originalListing ? (
           /* Error state */
@@ -506,13 +498,10 @@ function EditListingPage() {
                   className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-forest px-6 py-4 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
                 >
                   {isSubmitting ? (
-                    <>
-                      <LoaderCircle
-                        className="w-5 h-5 animate-spin"
-                        aria-hidden="true"
-                      />
-                      Saving changes...
-                    </>
+                    <LoadingSpinner
+                      variant="inline"
+                      message="Saving changes..."
+                    />
                   ) : (
                     <>
                       <Save className="w-5 h-5" aria-hidden="true" />

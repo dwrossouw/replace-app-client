@@ -1,10 +1,4 @@
-
-import {
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
+import { useContext, useState, useEffect, useCallback } from "react";
 
 import { Link } from "react-router-dom";
 
@@ -13,7 +7,6 @@ import {
   MapPin,
   SlidersHorizontal,
   ChevronDown,
-  LoaderCircle,
   CircleAlert,
   SearchX,
   Gift,
@@ -25,6 +18,7 @@ import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import ListingCard from "../components/ListingCard";
 import { categories } from "../utils/categories";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const selectClasses =
   "w-full appearance-none rounded-xl border border-sage/40 bg-white px-4 py-3 pr-10 text-sm text-charcoal outline-none cursor-pointer transition-all duration-200 focus:border-sage focus:ring-2 focus:ring-sage/30";
@@ -34,8 +28,7 @@ const radiusOptions = [1, 2, 3, 5];
 function ExplorePage() {
   const { loggedUser } = useContext(AuthContext);
 
-  const [longitude, latitude] =
-    loggedUser.location.coordinates;
+  const [longitude, latitude] = loggedUser.location.coordinates;
 
   const [listings, setListings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,7 +38,6 @@ function ExplorePage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const hasActiveFilters = radiusKm !== 2 || category !== "";
-
 
   const getListings = useCallback(
     async (signal) => {
@@ -70,9 +62,7 @@ function ExplorePage() {
         if (signal.aborted) return;
 
         if (error.response?.status >= 500) {
-          setErrorMessage(
-            "Something went wrong. Please try again.",
-          );
+          setErrorMessage("Something went wrong. Please try again.");
         } else {
           setErrorMessage(
             error.response?.data?.message ||
@@ -96,7 +86,6 @@ function ExplorePage() {
     return () => controller.abort();
   }, [getListings, refreshKey]);
 
-
   const resetFilters = () => {
     setRadiusKm(2);
     setCategory("");
@@ -104,17 +93,10 @@ function ExplorePage() {
 
   return (
     <main className="bg-cream px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-
       <div className="max-w-7xl mx-auto">
-
-
         <header className="mb-8">
-
           <div className="flex items-center gap-2 mb-3">
-            <Compass
-              className="w-5 h-5 text-terracotta"
-              aria-hidden="true"
-            />
+            <Compass className="w-5 h-5 text-terracotta" aria-hidden="true" />
 
             <p className="text-xs font-bold uppercase tracking-widest text-forest/70">
               Discover · Connect · Share
@@ -122,16 +104,14 @@ function ExplorePage() {
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-
             <div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
                 Discover treasures near you.
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm sm:text-base text-charcoal/70 leading-relaxed">
-                Find something wonderful shared by someone
-                in your community. Give everyday treasures
-                a second life.
+                Find something wonderful shared by someone in your community.
+                Give everyday treasures a second life.
               </p>
             </div>
 
@@ -139,23 +119,13 @@ function ExplorePage() {
               to="/listings/create"
               className="inline-flex items-center justify-center gap-2 self-start lg:self-auto shrink-0 rounded-xl bg-forest px-5 py-3 font-bold text-cream hover:bg-forest/90 transition-colors"
             >
-              <Gift
-                className="w-5 h-5"
-                aria-hidden="true"
-              />
-
+              <Gift className="w-5 h-5" aria-hidden="true" />
               Share a treasure
             </Link>
-
           </div>
 
-
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-
-            <MapPin
-              className="w-5 h-5 text-terracotta"
-              aria-hidden="true"
-            />
+            <MapPin className="w-5 h-5 text-terracotta" aria-hidden="true" />
 
             <p className="text-sm text-charcoal/70">
               Exploring near{" "}
@@ -170,29 +140,21 @@ function ExplorePage() {
             >
               Change location
             </Link>
-
           </div>
-
         </header>
-
 
         <section
           aria-labelledby="filterHeading"
           className="mb-8 rounded-2xl border border-sage/20 bg-white p-5 sm:p-6 shadow-sm"
         >
-
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-
             <div className="flex items-center gap-2">
               <SlidersHorizontal
                 className="w-5 h-5 text-forest"
                 aria-hidden="true"
               />
 
-              <h2
-                id="filterHeading"
-                className="text-lg font-bold"
-              >
+              <h2 id="filterHeading" className="text-lg font-bold">
                 Find your next treasure
               </h2>
             </div>
@@ -203,20 +165,13 @@ function ExplorePage() {
                 onClick={resetFilters}
                 className="flex items-center gap-2 text-xs font-bold text-forest hover:text-terracotta transition-colors cursor-pointer"
               >
-                <RotateCcw
-                  className="w-4 h-4"
-                  aria-hidden="true"
-                />
-
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Reset filters
               </button>
             )}
-
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-
             <div>
               <label
                 htmlFor="select-radiusKm"
@@ -226,14 +181,11 @@ function ExplorePage() {
               </label>
 
               <div className="relative">
-
                 <select
                   name="radiusKm"
                   id="select-radiusKm"
                   value={radiusKm}
-                  onChange={(e) =>
-                    setRadiusKm(Number(e.target.value))
-                  }
+                  onChange={(e) => setRadiusKm(Number(e.target.value))}
                   className={selectClasses}
                 >
                   {radiusOptions.map((radius) => (
@@ -247,10 +199,8 @@ function ExplorePage() {
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-sage pointer-events-none"
                   aria-hidden="true"
                 />
-
               </div>
             </div>
-
 
             <div>
               <label
@@ -261,19 +211,14 @@ function ExplorePage() {
               </label>
 
               <div className="relative">
-
                 <select
                   name="category"
                   id="select-category"
                   value={category}
-                  onChange={(e) =>
-                    setCategory(e.target.value)
-                  }
+                  onChange={(e) => setCategory(e.target.value)}
                   className={selectClasses}
                 >
-                  <option value="">
-                    All categories
-                  </option>
+                  <option value="">All categories</option>
 
                   {categories.map((item) => (
                     <option key={item} value={item}>
@@ -286,43 +231,21 @@ function ExplorePage() {
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-sage pointer-events-none"
                   aria-hidden="true"
                 />
-
               </div>
             </div>
-
           </div>
-
         </section>
 
-
         <section aria-label="Nearby treasures">
-
           {isLoading ? (
-
-
-            <div
-              role="status"
-              className="flex flex-col items-center justify-center gap-4 min-h-72 py-12"
-            >
-              <LoaderCircle
-                className="w-10 h-10 text-sage animate-spin"
-                aria-hidden="true"
+            <div className="flex flex-col items-center justify-center min-h-72">
+              <LoadingSpinner
+                variant="section"
+                message="Finding nearby treasures..." description="Discovering what your community has to share."
               />
-
-              <h2 className="text-xl font-bold">
-                Finding nearby treasures...
-              </h2>
-
-              <p className="text-sm text-charcoal/60 text-center">
-                Discovering what your community has to share.
-              </p>
             </div>
-
           ) : errorMessage ? (
-
-
             <div className="rounded-2xl border border-sage/20 bg-white p-8 sm:p-12 text-center">
-
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
                 <CircleAlert
                   className="w-8 h-8 text-red-600"
@@ -330,39 +253,23 @@ function ExplorePage() {
                 />
               </div>
 
-              <h2 className="text-2xl font-bold">
-                Unable to load treasures
-              </h2>
+              <h2 className="text-2xl font-bold">Unable to load treasures</h2>
 
-              <p
-                role="alert"
-                className="mt-3 text-sm text-charcoal/70"
-              >
+              <p role="alert" className="mt-3 text-sm text-charcoal/70">
                 {errorMessage}
               </p>
 
               <button
                 type="button"
-                onClick={() =>
-                  setRefreshKey((previous) => previous + 1)
-                }
+                onClick={() => setRefreshKey((previous) => previous + 1)}
                 className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3 font-bold text-cream hover:bg-forest/90 transition-colors cursor-pointer"
               >
-                <RotateCcw
-                  className="w-4 h-4"
-                  aria-hidden="true"
-                />
-
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Try again
               </button>
-
             </div>
-
           ) : listings.length === 0 ? (
-
-
             <div className="rounded-2xl border border-sage/20 bg-white p-8 sm:p-12 text-center">
-
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-sage/15">
                 <SearchX
                   className="w-10 h-10 text-forest"
@@ -376,13 +283,12 @@ function ExplorePage() {
               </h2>
 
               <p className="mt-3 mx-auto max-w-md text-sm sm:text-base text-charcoal/70 leading-relaxed">
-                Good things take time. Try expanding your
-                search distance or choosing another category.
-                You could also share a treasure of your own!
+                Good things take time. Try expanding your search distance or
+                choosing another category. You could also share a treasure of
+                your own!
               </p>
 
               <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
-
                 {radiusKm < 5 && (
                   <button
                     type="button"
@@ -408,20 +314,11 @@ function ExplorePage() {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 font-bold text-cream hover:bg-forest/90 transition-colors"
                 >
                   Share a treasure
-
-                  <ArrowRight
-                    className="w-4 h-4"
-                    aria-hidden="true"
-                  />
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
-
               </div>
-
             </div>
-
           ) : (
-
-
             <>
               <div
                 role="status"
@@ -429,10 +326,7 @@ function ExplorePage() {
               >
                 <p className="text-sm sm:text-base font-bold text-forest">
                   {listings.length}{" "}
-                  {listings.length === 1
-                    ? "treasure"
-                    : "treasures"}{" "}
-                  nearby
+                  {listings.length === 1 ? "treasure" : "treasures"} nearby
                 </p>
 
                 <p className="text-xs sm:text-sm text-charcoal/60">
@@ -441,21 +335,13 @@ function ExplorePage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6">
-
                 {listings.map((listing) => (
-                  <ListingCard
-                    key={listing._id}
-                    listing={listing}
-                  />
+                  <ListingCard key={listing._id} listing={listing} />
                 ))}
-
               </div>
             </>
-
           )}
-
         </section>
-
       </div>
     </main>
   );

@@ -1,11 +1,12 @@
 import { useContext, useState, useEffect, useCallback } from "react";
 
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
-import { ArrowLeft, LoaderCircle, CircleAlert, RotateCcw } from "lucide-react";
+import { ArrowLeft, CircleAlert, RotateCcw } from "lucide-react";
 
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 import ListingInfo from "../components/ListingInfo";
 import OwnerActions from "../components/OwnerActions";
@@ -94,21 +95,12 @@ function ListingDetailsPage() {
 
         {isLoading ? (
           /* Loading state */
-
-          <div
-            role="status"
-            className="flex min-h-80 flex-col items-center justify-center gap-4 py-12"
-          >
-            <LoaderCircle
-              className="w-10 h-10 text-sage animate-spin"
-              aria-hidden="true"
+          <div className="flex flex-col items-center justify-center min-h-72">
+            <LoadingSpinner
+              variant="section"
+              message="Loading treasure details..."
+              description="Retrieving the treasure details."
             />
-
-            <h1 className="text-xl font-bold">Discovering this treasure...</h1>
-
-            <p className="text-sm text-charcoal/60">
-              Retrieving the treasure details.
-            </p>
           </div>
         ) : errorMessage || !listingDetails ? (
           /* Error state */

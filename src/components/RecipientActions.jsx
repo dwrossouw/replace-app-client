@@ -1,10 +1,8 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 
 import {
   HeartHandshake,
-  LoaderCircle,
   CircleAlert,
   RotateCcw,
   Clock,
@@ -19,6 +17,7 @@ import service from "../services/index.services";
 import RequestForm from "./RequestForm";
 import { formatDate } from "../utils/formatDate";
 import CollectionDetails from "./CollectionDetails";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 const claimStatusStyles = {
   pending: {
@@ -62,13 +61,11 @@ const claimStatusStyles = {
 const closedClaimMessages = {
   withdrawn: {
     title: "Your request has been withdrawn",
-    description:
-      "You no longer have an active request for this treasure.",
+    description: "You no longer have an active request for this treasure.",
   },
   declined: {
     title: "Collection declined",
-    description:
-      "You have declined the opportunity to collect this treasure.",
+    description: "You have declined the opportunity to collect this treasure.",
   },
   expired: {
     title: "Your request has expired",
@@ -94,11 +91,9 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   const [myClaim, setMyClaim] = useState(null);
   const [isClaimLoading, setIsClaimLoading] = useState(true);
-  const [claimErrorMessage, setClaimErrorMessage] =
-    useState(null);
+  const [claimErrorMessage, setClaimErrorMessage] = useState(null);
 
-  const [showRequestForm, setShowRequestForm] =
-    useState(false);
+  const [showRequestForm, setShowRequestForm] = useState(false);
 
   // Confirmation states
 
@@ -109,37 +104,36 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   // Retrieve the recipient's existing claim
 
-  const getMyClaim = useCallback(async (signal) => {
-    setClaimErrorMessage(null);
-    setIsClaimLoading(true);
-    setMyClaim(null);
+  const getMyClaim = useCallback(
+    async (signal) => {
+      setClaimErrorMessage(null);
+      setIsClaimLoading(true);
+      setMyClaim(null);
 
-    try {
-      const response = await service.get(
-        "/users/me/claims",
-        { signal },
-      );
+      try {
+        const response = await service.get("/users/me/claims", { signal });
 
-      const existingClaim = response.data.find(
-        (claim) => claim.listing?._id === listingId,
-      );
+        const existingClaim = response.data.find(
+          (claim) => claim.listing?._id === listingId,
+        );
 
-      if (!signal?.aborted) {
-        setMyClaim(existingClaim || null);
+        if (!signal?.aborted) {
+          setMyClaim(existingClaim || null);
+        }
+      } catch (error) {
+        if (signal?.aborted) return;
+
+        setClaimErrorMessage(
+          error.response?.data?.message || "Unable to retrieve your claim.",
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsClaimLoading(false);
+        }
       }
-    } catch (error) {
-      if (signal?.aborted) return;
-
-      setClaimErrorMessage(
-        error.response?.data?.message ||
-          "Unable to retrieve your claim.",
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setIsClaimLoading(false);
-      }
-    }
-  }, [listingId]);
+    },
+    [listingId],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -154,13 +148,9 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   // Listing deadlines
 
-  const deadline = new Date(
-    listingDetails.requestDeadline,
-  );
+  const deadline = new Date(listingDetails.requestDeadline);
 
-  const collectionDeadline = new Date(
-    listingDetails.collectionDeadline,
-  );
+  const collectionDeadline = new Date(listingDetails.collectionDeadline);
 
   // Determine whether the recipient can submit a request
 
@@ -179,8 +169,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
     myClaim?.status === "selected" &&
     listingDetails.status === "available" &&
     !listingDetails.requestsOpen &&
-    new Date(myClaim.confirmationDeadline).getTime() >
-      Date.now() &&
+    new Date(myClaim.confirmationDeadline).getTime() > Date.now() &&
     collectionDeadline.getTime() > Date.now();
 
   // Refresh the claim after submitting a request
@@ -200,9 +189,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
     setIsConfirming(true);
 
     try {
-      await service.patch(
-        `/claims/${myClaim._id}/confirm`,
-      );
+      await service.patch(`/claims/${myClaim._id}/confirm`);
 
       await getMyClaim();
       await onSuccess();
@@ -225,25 +212,19 @@ function RecipientActions({ listingDetails, onSuccess }) {
       }
     : null;
 
-  const closedClaim = myClaim
-    ? closedClaimMessages[myClaim.status]
-    : null;
+  const closedClaim = myClaim ? closedClaimMessages[myClaim.status] : null;
 
   return (
     <div className="flex flex-col gap-6">
-
       {/* Recipient panel heading */}
 
       <header className="flex items-start gap-4">
-
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sage/15">
-
           <HeartHandshake
             className="w-6 h-6 text-forest"
             strokeWidth={1.5}
             aria-hidden="true"
           />
-
         </div>
 
         <div>
@@ -255,43 +236,26 @@ function RecipientActions({ listingDetails, onSuccess }) {
             Good things happen when we share.
           </p>
         </div>
-
       </header>
 
       {isClaimLoading ? (
-
         /* Claim loading state */
 
-        <div
-          role="status"
-          className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-cream px-5 py-10"
-        >
-
-          <LoaderCircle
-            className="w-8 h-8 text-sage animate-spin"
-            aria-hidden="true"
+        <div className="flex flex-col items-center justify-center rounded-2xl bg-cream px-5">
+          <LoadingSpinner
+            variant="section"
+            message="Checking your requests..."
           />
-
-          <p className="text-sm font-bold text-forest">
-            Checking your requests...
-          </p>
-
         </div>
-
       ) : claimErrorMessage ? (
-
         /* Claim retrieval error */
 
         <div className="flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-5">
-
           <div
             role="alert"
             className="flex items-start gap-3 text-sm text-red-700"
           >
-            <CircleAlert
-              className="w-5 h-5 shrink-0"
-              aria-hidden="true"
-            />
+            <CircleAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
 
             <p>{claimErrorMessage}</p>
           </div>
@@ -302,26 +266,17 @@ function RecipientActions({ listingDetails, onSuccess }) {
             disabled={isConfirming}
             className="inline-flex self-start items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-60"
           >
-            <RotateCcw
-              className="w-4 h-4"
-              aria-hidden="true"
-            />
-
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
             Try again
           </button>
-
         </div>
-
       ) : myClaim ? (
-
         /* Existing claim */
 
         <div className="flex flex-col gap-5">
-
           {/* Claim status */}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-
             <p className="text-sm font-bold text-charcoal/70">
               Your request status
             </p>
@@ -331,14 +286,12 @@ function RecipientActions({ listingDetails, onSuccess }) {
             >
               {status.label}
             </span>
-
           </div>
 
           {/* Pending request */}
 
           {myClaim.status === "pending" && (
             <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
-
               <Clock
                 className="w-7 h-7 shrink-0 text-amber-700"
                 strokeWidth={1.5}
@@ -351,12 +304,10 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 </h3>
 
                 <p className="mt-2 text-sm text-charcoal/80 leading-relaxed">
-                  The giver will review the requests and
-                  choose a recipient. Thank you for your
-                  patience.
+                  The giver will review the requests and choose a recipient.
+                  Thank you for your patience.
                 </p>
               </div>
-
             </div>
           )}
 
@@ -364,9 +315,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
           {myClaim.status === "selected" && (
             <div className="flex flex-col gap-5 rounded-2xl border border-sage/30 bg-sage/10 p-5 sm:p-6">
-
               <div className="flex items-start gap-3">
-
                 <PartyPopper
                   className="w-8 h-8 shrink-0 text-terracotta"
                   strokeWidth={1.5}
@@ -374,23 +323,19 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 />
 
                 <div>
-                  <h3 className="text-xl font-bold">
-                    You've been selected!
-                  </h3>
+                  <h3 className="text-xl font-bold">You've been selected!</h3>
 
                   <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
-                    Wonderful news! The giver has chosen
-                    you to receive this treasure.
+                    Wonderful news! The giver has chosen you to receive this
+                    treasure.
                   </p>
                 </div>
-
               </div>
 
               {/* Confirmation deadline */}
 
               {myClaim.confirmationDeadline && (
                 <div className="flex items-center gap-3 rounded-xl border border-sage/20 bg-white p-4">
-
                   <Clock
                     className="w-6 h-6 shrink-0 text-terracotta"
                     aria-hidden="true"
@@ -402,12 +347,9 @@ function RecipientActions({ listingDetails, onSuccess }) {
                     </p>
 
                     <p className="mt-1 text-sm font-bold text-forest">
-                      {formatDate(
-                        myClaim.confirmationDeadline,
-                      )}
+                      {formatDate(myClaim.confirmationDeadline)}
                     </p>
                   </div>
-
                 </div>
               )}
 
@@ -421,38 +363,22 @@ function RecipientActions({ listingDetails, onSuccess }) {
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
                 >
                   {isConfirming ? (
-                    <>
-                      <LoaderCircle
-                        className="w-5 h-5 animate-spin"
-                        aria-hidden="true"
-                      />
-
-                      Confirming...
-                    </>
+                    <LoadingSpinner variant="inline" message="Confirming..." />
                   ) : (
                     <>
-                      <CheckCircle2
-                        className="w-5 h-5"
-                        aria-hidden="true"
-                      />
-
+                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                       Confirm collection
                     </>
                   )}
                 </button>
               ) : (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-
                   <CircleAlert
                     className="w-5 h-5 shrink-0"
                     aria-hidden="true"
                   />
 
-                  <p>
-                    This request is no longer eligible
-                    for confirmation.
-                  </p>
-
+                  <p>This request is no longer eligible for confirmation.</p>
                 </div>
               )}
 
@@ -463,17 +389,14 @@ function RecipientActions({ listingDetails, onSuccess }) {
                   role="alert"
                   className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                 >
-
                   <CircleAlert
                     className="w-5 h-5 shrink-0"
                     aria-hidden="true"
                   />
 
                   <p>{confirmationErrorMessage}</p>
-
                 </div>
               )}
-
             </div>
           )}
 
@@ -481,9 +404,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
           {myClaim.status === "confirmed" && (
             <div className="flex flex-col gap-5">
-
               <div className="flex items-start gap-4 rounded-2xl border border-sage/30 bg-sage/10 p-5 sm:p-6">
-
                 <CheckCircle2
                   className="w-8 h-8 shrink-0 text-forest"
                   strokeWidth={1.5}
@@ -491,21 +412,16 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 />
 
                 <div>
-                  <h3 className="text-xl font-bold">
-                    Collection confirmed!
-                  </h3>
+                  <h3 className="text-xl font-bold">Collection confirmed!</h3>
 
                   <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
-                    This treasure has been reserved for
-                    you. Your private collection details
-                    are now available.
+                    This treasure has been reserved for you. Your private
+                    collection details are now available.
                   </p>
                 </div>
-
               </div>
 
               <CollectionDetails listingId={listingId} />
-
             </div>
           )}
 
@@ -513,15 +429,12 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
           {myClaim.status === "completed" && (
             <div className="rounded-2xl border border-sage/30 bg-sage/10 px-5 py-8 text-center">
-
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sage/20">
-
                 <HeartHandshake
                   className="w-8 h-8 text-forest"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-
               </div>
 
               <h3 className="text-xl sm:text-2xl font-bold">
@@ -529,15 +442,13 @@ function RecipientActions({ listingDetails, onSuccess }) {
               </h3>
 
               <p className="mx-auto mt-3 max-w-lg text-sm text-charcoal/70 leading-relaxed">
-                We hope you enjoy your treasure. Thank
-                you for being part of the RePlace
-                community!
+                We hope you enjoy your treasure. Thank you for being part of the
+                RePlace community!
               </p>
 
               <p className="mt-5 font-heading italic font-medium text-forest">
                 We Have More When We Share.
               </p>
-
             </div>
           )}
 
@@ -545,9 +456,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
           {closedClaim && (
             <div className="flex flex-col gap-4 rounded-2xl border border-sage/20 bg-cream p-5 sm:p-6">
-
               <div className="flex items-start gap-3">
-
                 <Gift
                   className="w-7 h-7 shrink-0 text-sage"
                   strokeWidth={1.5}
@@ -555,36 +464,25 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 />
 
                 <div>
-                  <h3 className="text-lg font-bold">
-                    {closedClaim.title}
-                  </h3>
+                  <h3 className="text-lg font-bold">{closedClaim.title}</h3>
 
                   <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
                     {closedClaim.description}
                   </p>
                 </div>
-
               </div>
 
               <Link
                 to="/explore"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors"
               >
-                <Compass
-                  className="w-5 h-5"
-                  aria-hidden="true"
-                />
-
+                <Compass className="w-5 h-5" aria-hidden="true" />
                 Explore more treasures
               </Link>
-
             </div>
           )}
-
         </div>
-
       ) : canRequest ? (
-
         /* New request */
 
         showRequestForm ? (
@@ -595,32 +493,24 @@ function RecipientActions({ listingDetails, onSuccess }) {
           />
         ) : (
           <div className="flex flex-col gap-5">
-
             <div>
               <h3 className="text-xl font-bold">
                 Give this treasure a new home
               </h3>
 
               <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
-                Interested in this treasure? Send a
-                request to the community member who
-                shared it.
+                Interested in this treasure? Send a request to the community
+                member who shared it.
               </p>
             </div>
 
             <div className="flex items-start gap-3 rounded-xl bg-cream p-4">
-
-              <Info
-                className="w-5 h-5 shrink-0 text-sage"
-                aria-hidden="true"
-              />
+              <Info className="w-5 h-5 shrink-0 text-sage" aria-hidden="true" />
 
               <p className="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-                Submitting a request does not guarantee
-                that you will receive the treasure.
-                The giver will choose a recipient.
+                Submitting a request does not guarantee that you will receive
+                the treasure. The giver will choose a recipient.
               </p>
-
             </div>
 
             <button
@@ -628,23 +518,15 @@ function RecipientActions({ listingDetails, onSuccess }) {
               onClick={() => setShowRequestForm(true)}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
             >
-              <HeartHandshake
-                className="w-5 h-5"
-                aria-hidden="true"
-              />
-
+              <HeartHandshake className="w-5 h-5" aria-hidden="true" />
               Request this treasure
             </button>
-
           </div>
         )
-
       ) : (
-
         /* Requests closed */
 
         <div className="flex items-start gap-4 rounded-2xl border border-sage/20 bg-cream p-5 sm:p-6">
-
           <Clock
             className="w-7 h-7 shrink-0 text-sage"
             strokeWidth={1.5}
@@ -652,33 +534,23 @@ function RecipientActions({ listingDetails, onSuccess }) {
           />
 
           <div>
-            <h3 className="text-lg font-bold">
-              Requests are now closed
-            </h3>
+            <h3 className="text-lg font-bold">Requests are now closed</h3>
 
             <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
-              This treasure is no longer accepting new
-              requests. Keep exploring your community
-              for more treasures.
+              This treasure is no longer accepting new requests. Keep exploring
+              your community for more treasures.
             </p>
 
             <Link
               to="/explore"
               className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-terracotta transition-colors"
             >
-              <Compass
-                className="w-4 h-4"
-                aria-hidden="true"
-              />
-
+              <Compass className="w-4 h-4" aria-hidden="true" />
               Explore more treasures
             </Link>
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }

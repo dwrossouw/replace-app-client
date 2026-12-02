@@ -6,7 +6,6 @@ import {
   LocateFixed,
   ShieldCheck,
   ArrowRight,
-  LoaderCircle,
   CircleAlert,
   CheckCircle2,
   Navigation,
@@ -17,6 +16,7 @@ import ClickMarker from "../components/ClickMarker";
 import RecenterMap from "../components/RecenterMap";
 import service from "../services/index.services";
 import { AuthContext } from "../context/auth.context";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 function SetLocationPage() {
   const { loggedUser, authenticateUser } = useContext(AuthContext);
@@ -217,13 +217,10 @@ function SetLocationPage() {
               className="w-full flex items-center justify-center gap-3 rounded-xl border border-forest bg-white px-5 py-3.5 text-sm sm:text-base font-bold text-forest hover:bg-sage/10 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
             >
               {isLocating ? (
-                <>
-                  <LoaderCircle
-                    className="w-5 h-5 animate-spin"
-                    aria-hidden="true"
-                  />
-                  Finding your location...
-                </>
+                <LoadingSpinner
+                  variant="inline"
+                  message="Finding your location..."
+                />
               ) : (
                 <>
                   <LocateFixed className="w-5 h-5" aria-hidden="true" />
@@ -363,13 +360,10 @@ function SetLocationPage() {
                 className="w-full flex items-center justify-center gap-3 rounded-xl bg-forest text-cream font-bold px-6 py-3.5 hover:bg-forest/90 transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest cursor-pointer"
               >
                 {isSubmitting ? (
-                  <>
-                    <LoaderCircle
-                      className="w-5 h-5 animate-spin"
-                      aria-hidden="true"
-                    />
-                    Saving location...
-                  </>
+                  <LoadingSpinner
+                    variant="inline"
+                    message="Saving location..."
+                  />
                 ) : (
                   <>
                     {isUpdatingLocation

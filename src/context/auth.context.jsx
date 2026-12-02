@@ -24,7 +24,6 @@ function AuthWrapper(props) {
     try {
       // The /auth/verify endpoint confirms the token and returns the current user.
       const response = await service.get("/auth/verify");
-      console.log("Token valid", response.data);
       setLoggedUser(response.data);
       return true;
     } catch (error) {

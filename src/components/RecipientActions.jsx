@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -95,12 +95,11 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   const [showRequestForm, setShowRequestForm] = useState(false);
 
-  // Confirmation states
-
-  const [isConfirming, setIsConfirming] = useState(false);
-
-  const [confirmationErrorMessage, setConfirmationErrorMessage] =
-    useState(null);
+  // Shared action state and synchronous duplicate-request guard
+  const [activeAction, setActiveAction] = useState(null);
+  const [actionErrorMessage, setActionErrorMessage] = useState(null);
+  const actionLock = useRef(false);
+  const isBusy = activeAction !== null;
 
   // Retrieve the recipient's existing claim
 
@@ -139,7 +138,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
     const controller = new AbortController();
 
     setShowRequestForm(false);
-    setConfirmationErrorMessage(null);
+    setActionErrorMessage(null);
 
     getMyClaim(controller.signal);
 
@@ -152,56 +151,79 @@ function RecipientActions({ listingDetails, onSuccess }) {
 
   const collectionDeadline = new Date(listingDetails.collectionDeadline);
 
-  // Determine whether the recipient can submit a request
-
-  const canRequest =
+  const isAcceptingRequests =
     listingDetails.status === "available" &&
-    listingDetails.requestsOpen &&
+    listingDetails.requestsOpen === true &&
     deadline.getTime() > Date.now() &&
-    collectionDeadline.getTime() > Date.now() &&
-    !isClaimLoading &&
-    !claimErrorMessage &&
-    !myClaim;
-
-  // Determine whether the recipient can confirm their claim
-
-  const canConfirm =
-    myClaim?.status === "selected" &&
-    listingDetails.status === "available" &&
-    !listingDetails.requestsOpen &&
-    new Date(myClaim.confirmationDeadline).getTime() > Date.now() &&
     collectionDeadline.getTime() > Date.now();
 
-  // Refresh the claim after submitting a request
+  const canRequest = isAcceptingRequests && !isClaimLoading &&
+    !claimErrorMessage && !myClaim;
+  const canWithdraw = myClaim?.status === "pending";
+  const canReactivate = myClaim?.status === "withdrawn" && isAcceptingRequests;
+  const canDecline = myClaim?.status === "selected" &&
+    listingDetails.status === "available" && !listingDetails.requestsOpen;
+  const canConfirm = canDecline &&
+    new Date(myClaim.confirmationDeadline).getTime() > Date.now() &&
+    collectionDeadline.getTime() > Date.now();
+  const canCancel = myClaim?.status === "confirmed" &&
+    listingDetails.status === "reserved" && !listingDetails.requestsOpen;
+
+  const actions = {
+    withdraw: { allowed: canWithdraw, label: "Withdraw request", loading: "Withdrawing...", prompt: "Withdraw your request for this treasure?" },
+    reactivate: { allowed: canReactivate, label: "Reactivate request", loading: "Reactivating...", prompt: `Reactivate your request? By confirming, you agree that you can collect this treasure before ${formatDate(listingDetails.collectionDeadline)} if selected.` },
+    confirm: { allowed: canConfirm, label: "Confirm collection", loading: "Confirming..." },
+    decline: { allowed: canDecline, label: "Decline collection", loading: "Declining...", prompt: "Decline this collection so the giver can choose another recipient?" },
+    cancel: { allowed: canCancel, label: "Cancel collection", loading: "Cancelling...", prompt: "Cancel your confirmed collection? The treasure will be released for another recipient." },
+  };
 
   const handleClaimSuccess = async () => {
     setShowRequestForm(false);
-
     await getMyClaim();
+    await onSuccess?.();
   };
 
-  // Confirm the selected claim
+  const handleClaimAction = async (action) => {
+    const config = actions[action];
+    if (!myClaim || !config?.allowed || actionLock.current) return;
+    if (config.prompt && !window.confirm(config.prompt)) return;
 
-  const handleConfirmClaim = async () => {
-    if (!canConfirm || isConfirming) return;
-
-    setConfirmationErrorMessage(null);
-    setIsConfirming(true);
-
+    actionLock.current = true;
+    setActiveAction(action);
+    setActionErrorMessage(null);
     try {
-      await service.patch(`/claims/${myClaim._id}/confirm`);
-
-      await getMyClaim();
-      await onSuccess();
+      await service.patch(`/claims/${myClaim._id}/${action}`,
+        action === "reactivate" ? { collectionAcknowledged: true } : undefined);
     } catch (error) {
-      setConfirmationErrorMessage(
-        error.response?.data?.message ||
-          "Unable to confirm your request. Please try again.",
-      );
+      setActionErrorMessage(error.response?.data?.message ||
+        "Unable to update your request. Please try again.");
+      actionLock.current = false;
+      setActiveAction(null);
+      return;
+    }
+
+    // Refresh only after the mutation succeeds; distinguish refresh failures.
+    try {
+      await getMyClaim();
+      await onSuccess?.();
+    } catch {
+      setActionErrorMessage("Your request was updated, but the page could not refresh. Please reload.");
     } finally {
-      setIsConfirming(false);
+      actionLock.current = false;
+      setActiveAction(null);
     }
   };
+
+  const renderAction = (action, primary = false) => (
+    <button
+      type="button"
+      onClick={() => handleClaimAction(action)}
+      disabled={isBusy || !actions[action].allowed}
+      className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest ${primary ? "bg-forest text-cream hover:bg-forest/90" : "border border-terracotta/50 bg-white text-charcoal hover:bg-terracotta/10"}`}
+    >
+      {activeAction === action ? <LoadingSpinner variant="inline" message={actions[action].loading} /> : actions[action].label}
+    </button>
+  );
 
   // Retrieve claim status information
 
@@ -263,7 +285,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
           <button
             type="button"
             onClick={() => getMyClaim()}
-            disabled={isConfirming}
+            disabled={isBusy}
             className="inline-flex self-start items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-100 transition-colors cursor-pointer disabled:opacity-60"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -311,6 +333,8 @@ function RecipientActions({ listingDetails, onSuccess }) {
             </div>
           )}
 
+          {canWithdraw && renderAction("withdraw")}
+
           {/* Selected recipient */}
 
           {myClaim.status === "selected" && (
@@ -356,21 +380,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
               {/* Confirm collection */}
 
               {canConfirm ? (
-                <button
-                  type="button"
-                  onClick={handleConfirmClaim}
-                  disabled={isConfirming}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 font-bold text-cream hover:bg-forest/90 transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-                >
-                  {isConfirming ? (
-                    <LoadingSpinner variant="inline" message="Confirming..." />
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                      Confirm collection
-                    </>
-                  )}
-                </button>
+                renderAction("confirm", true)
               ) : (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                   <CircleAlert
@@ -382,21 +392,7 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 </div>
               )}
 
-              {/* Confirmation error */}
-
-              {confirmationErrorMessage && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-                >
-                  <CircleAlert
-                    className="w-5 h-5 shrink-0"
-                    aria-hidden="true"
-                  />
-
-                  <p>{confirmationErrorMessage}</p>
-                </div>
-              )}
+              {canDecline && renderAction("decline")}
             </div>
           )}
 
@@ -415,13 +411,14 @@ function RecipientActions({ listingDetails, onSuccess }) {
                   <h3 className="text-xl font-bold">Collection confirmed!</h3>
 
                   <p className="mt-2 text-sm text-charcoal/70 leading-relaxed">
-                    This treasure has been reserved for you. Your private
-                    collection details are now available.
+                    This treasure has been reserved for you. Collection details
+                    are available until the collection deadline.
                   </p>
                 </div>
               </div>
 
-              <CollectionDetails listingId={listingId} />
+              {collectionDeadline.getTime() > Date.now() && <CollectionDetails listingId={listingId} />}
+              {canCancel && renderAction("cancel")}
             </div>
           )}
 
@@ -472,6 +469,8 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 </div>
               </div>
 
+              {canReactivate && renderAction("reactivate", true)}
+
               <Link
                 to="/explore"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors"
@@ -479,6 +478,12 @@ function RecipientActions({ listingDetails, onSuccess }) {
                 <Compass className="w-5 h-5" aria-hidden="true" />
                 Explore more treasures
               </Link>
+            </div>
+          )}
+          {actionErrorMessage && (
+            <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <CircleAlert className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <p>{actionErrorMessage}</p>
             </div>
           )}
         </div>

@@ -27,7 +27,7 @@ function AuthWrapper(props) {
       const response = await service.get("/auth/verify");
       setLoggedUser(response.data);
       return true;
-    } catch (error) {
+    } catch  {
       // Authentication failures are handled by the response interceptor.
       // Temporary network or server errors preserve the existing session.
       return false;

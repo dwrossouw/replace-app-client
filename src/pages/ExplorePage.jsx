@@ -27,16 +27,12 @@ const radiusOptions = [1, 2, 3, 5];
 
 function ExplorePage() {
   const { loggedUser } = useContext(AuthContext);
-
-  const [longitude, latitude] = loggedUser.location.coordinates;
-
   const [listings, setListings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [radiusKm, setRadiusKm] = useState(2);
   const [category, setCategory] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
-
   const hasActiveFilters = radiusKm !== 2 || category !== "";
 
   const getListings = useCallback(

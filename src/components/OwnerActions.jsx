@@ -288,6 +288,7 @@ function OwnerActions({ listingDetails, onSuccess }) {
             <Link
               to={`/listings/${listingId}/edit`}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-forest px-5 py-3 text-sm font-bold text-forest hover:bg-sage/10 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+              state={{ fromListingDetails: true }}
             >
               <Pencil className="w-4 h-4" aria-hidden="true" />
               Edit treasure

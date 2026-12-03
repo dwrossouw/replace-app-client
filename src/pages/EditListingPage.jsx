@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
 import { formatDateTimeLocal } from "../utils/formatDate";
@@ -23,6 +23,7 @@ function EditListingPage() {
   const { loggedUser } = useContext(AuthContext);
   const { listingId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Original listing information for comparison
   const [originalListing, setOriginalListing] = useState(null);
@@ -54,6 +55,16 @@ function EditListingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [submissionErrorMessage, setSubmissionErrorMessage] = useState(null);
+
+  const handleBackToTreasure = () => {
+    if (location.state?.fromListingDetails && window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(`/listings/${listingId}`, {
+        replace: true,
+      });
+    }
+  };
 
   const getListingDetails = async () => {
     setIsLoading(true);
@@ -273,7 +284,7 @@ function EditListingPage() {
 
     // Prevent unnecessary API requests
     if (Object.keys(updatedDetails).length === 0 && !image) {
-      setSubmissionErrorMessage("No changes have been made to this treasure.");
+      handleBackToTreasure();
       return;
     }
 
@@ -293,9 +304,7 @@ function EditListingPage() {
       await service.patch(`/listings/${listingId}`, formData);
 
       // Return to the updated listing
-      navigate(`/listings/${listingId}`, {
-        replace: true,
-      });
+      handleBackToTreasure();
     } catch (error) {
       setSubmissionErrorMessage(
         error.response?.data?.message ||
@@ -313,7 +322,7 @@ function EditListingPage() {
 
         <button
           type="button"
-          onClick={() => navigate(`/listings/${listingId}`)}
+          onClick={handleBackToTreasure}
           disabled={isSubmitting}
           className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-forest hover:text-terracotta transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
@@ -364,7 +373,7 @@ function EditListingPage() {
 
               <button
                 type="button"
-                onClick={() => navigate(`/listings/${listingId}`)}
+                onClick={handleBackToTreasure}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-cream hover:bg-forest/90 transition-colors cursor-pointer"
               >
                 Back to treasure
@@ -486,7 +495,7 @@ function EditListingPage() {
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => navigate(`/listings/${listingId}`)}
+                  onClick={handleBackToTreasure}
                   className={`${outlineButtonClasses} sm:w-1/3`}
                 >
                   Cancel

@@ -22,7 +22,6 @@ function CreateListingPage() {
   const navigate = useNavigate();
 
   // Basic listing information
-
   const [listingData, setListingData] = useState({
     title: "",
     description: "",
@@ -33,15 +32,12 @@ function CreateListingPage() {
   });
 
   // Image
-
   const [image, setImage] = useState(null);
 
   // Collection location
-
   const [selectedPosition, setSelectedPosition] = useState(null);
 
   // Deadlines
-
   const [requestWindow, setRequestWindow] = useState("24");
 
   const [customRequestDeadline, setCustomRequestDeadline] = useState("");
@@ -49,7 +45,6 @@ function CreateListingPage() {
   const [collectionDeadline, setCollectionDeadline] = useState("");
 
   // Submission
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState(null);
@@ -62,7 +57,6 @@ function CreateListingPage() {
     setErrorMessage(null);
 
     // Validate basic listing information
-
     if (
       !listingData.title.trim() ||
       !listingData.description.trim() ||
@@ -74,28 +68,24 @@ function CreateListingPage() {
     }
 
     // Validate quantity
-
     if (!Number.isInteger(listingData.quantity) || listingData.quantity < 1) {
       setErrorMessage("Quantity must be a positive whole number.");
       return;
     }
 
     // Validate image
-
     if (!image) {
       setErrorMessage("Please select an image of your treasure.");
       return;
     }
 
     // Validate collection location
-
     if (!selectedPosition) {
       setErrorMessage("Please select a collection location.");
       return;
     }
 
     // Calculate request deadline
-
     const now = Date.now();
 
     const requestDate =

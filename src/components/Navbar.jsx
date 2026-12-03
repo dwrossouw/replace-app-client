@@ -40,7 +40,6 @@ const protectedLinks = [
 ];
 
 // Desktop navigation
-
 function DesktopNavigation({ loggedUser, handleLogout }) {
   const links = loggedUser
     ? [...publicLinks, ...protectedLinks]
@@ -80,7 +79,6 @@ function DesktopNavigation({ loggedUser, handleLogout }) {
 }
 
 // Mobile and tablet navigation
-
 function MobileNavigation({
   loggedUser,
   handleLogout,
@@ -154,7 +152,6 @@ function MobileNavigation({
 }
 
 // Main Navbar component
-
 function Navbar() {
   const { loggedUser, logoutUser } = useContext(AuthContext);
 

@@ -2,7 +2,6 @@ import { Users, CircleAlert, HeartHandshake } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ClaimCard from "./ClaimCard";
 
-
 function ManageRequests({
   claims,
   isLoading,

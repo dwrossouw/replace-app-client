@@ -24,7 +24,6 @@ import ubuntuImage from "../assets/images/ubuntu-community.webp";
 import DeveloperLinks from "../components/DeveloperLinks"
 
 // RePlace core values
-
 const coreValues = [
   {
     title: "Community",

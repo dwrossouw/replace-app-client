@@ -12,4 +12,28 @@ service.interceptors.request.use((config) => {
   return config;
 });
 
+// Detect invalid or expired authentication tokens.
+service.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const authToken = localStorage.getItem("authToken");
+    const requestToken = error.config?.headers?.authorization;
+
+    if (
+      error.response?.status === 401 &&
+      authToken &&
+      requestToken === `Bearer ${authToken}` &&
+      error.config?.url !== "/auth/login" &&
+      error.config?.url !== "/auth/signup"
+    ) {
+      localStorage.removeItem("authToken");
+
+      // Notify the authentication context that the session has expired.
+      window.dispatchEvent(new Event("auth:expired"));
+    }
+
+    return Promise.reject(error);
+  },
+);
+
 export default service;

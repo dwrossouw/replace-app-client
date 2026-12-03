@@ -28,29 +28,25 @@ function AuthWrapper(props) {
       setLoggedUser(response.data);
       return true;
     } catch (error) {
-      // Invalid or expired tokens do not represent an authenticated user.
-      setLoggedUser(null);
-
-      if (error.response?.status === 401) {
-        localStorage.removeItem("authToken");
-      }
+      // Authentication failures are handled by the response interceptor.
+      // Temporary network or server errors preserve the existing session.
       return false;
     } finally {
       setIsAuthenticating(false);
     }
   };
 
-  const logoutUser = () =>{
+  const logoutUser = () => {
     localStorage.removeItem("authToken");
     setLoggedUser(null);
-  }
+  };
 
   // Share the current user and authentication controls with all child components.
   const passedContext = {
     loggedUser,
     setLoggedUser,
     authenticateUser,
-    logoutUser
+    logoutUser,
   };
 
   // Verify the saved session once when the authentication provider mounts.
@@ -58,9 +54,26 @@ function AuthWrapper(props) {
     authenticateUser();
   }, []);
 
+  // Clear authentication state when the API rejects the current session.
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setLoggedUser(null);
+    };
+
+    window.addEventListener("auth:expired", handleExpiredSession);
+
+    return () => {
+      window.removeEventListener("auth:expired", handleExpiredSession);
+    };
+  }, []);
+
   // Display a loading state until token verification has completed.
   if (isAuthenticating) {
-    return <div className="min-h-screen flex items-center justify-center bg-cream"><LoadingSpinner variant="page" message="Loading your community..."/></div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <LoadingSpinner variant="page" message="Loading your community..." />
+      </div>
+    );
   }
 
   // Provide authentication values to descendants and render the rest of the app.

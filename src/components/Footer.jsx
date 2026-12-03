@@ -117,7 +117,7 @@ function Footer() {
           {/* Copyright */}
 
           <p className="text-xs text-cream/70">
-            © {currentYear} RePlace. All rights reserved.
+            © {currentYear} RePlace. Licensed under the MIT License.
           </p>
 
           <div className="flex items-center justify-center gap-2">

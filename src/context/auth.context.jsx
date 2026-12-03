@@ -29,7 +29,6 @@ function AuthWrapper(props) {
       return true;
     } catch (error) {
       // Invalid or expired tokens do not represent an authenticated user.
-      console.log("Token not valid", error);
       setLoggedUser(null);
 
       if (error.response?.status === 401) {

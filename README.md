@@ -1,5 +1,5 @@
 
-![logo](./screenshots/replace-horizontal-forest.svg)
+![logo](./screenshots/RePlace-logo.png)
 
 
 
@@ -14,6 +14,7 @@ sustainability, generosity and meaningful community connections.
 
 RePlace was developed as the final full-stack project for the Ironhack
 Web Development Bootcamp.
+
 [Deployed App Link](https://replace-phi.vercel.app/)
 
 ## Inspiration
@@ -301,10 +302,21 @@ Full-Stack Web Development – Ironhack
 
 ## Acknowledgements
 
-- Ironhack instructors and fellow bootcamp students.
-- The open-source community.
-- OpenStreetMap contributors.
-- The philosophy of Ubuntu, which inspired the mission behind RePlace.
+- **Ironhack** – For providing the knowledge, guidance and learning
+  environment that made this project possible.
+- **Instructors and fellow bootcamp students** – For their support,
+  feedback and encouragement throughout the development journey.
+- **Open-source community** – For the libraries, frameworks and
+  resources used to build RePlace.
+- **OpenStreetMap contributors** – For providing open geographical
+  data and mapping resources.
+- **Artificial Intelligence (ChatGPT)** – Used as a supporting tool
+  throughout the development process, including project planning,
+  brainstorming, problem-solving, debugging, code review, UI/UX
+  design, documentation and learning. AI-assisted suggestions were
+  reviewed and adapted to meet the project's requirements.
+- **Ubuntu philosophy** – For inspiring the core values of RePlace:
+  generosity, community, interconnectedness and belonging.
 
 ---
 

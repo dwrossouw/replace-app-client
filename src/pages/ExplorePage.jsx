@@ -47,8 +47,6 @@ function ExplorePage() {
       try {
         const response = await service.get("/listings", {
           params: {
-            lng: longitude,
-            lat: latitude,
             radiusKm,
             category: category || undefined,
           },
@@ -75,7 +73,7 @@ function ExplorePage() {
         }
       }
     },
-    [longitude, latitude, radiusKm, category],
+    [radiusKm, category],
   );
 
   useEffect(() => {
@@ -241,7 +239,8 @@ function ExplorePage() {
             <div className="flex flex-col items-center justify-center min-h-72">
               <LoadingSpinner
                 variant="section"
-                message="Finding nearby treasures..." description="Discovering what your community has to share."
+                message="Finding nearby treasures..."
+                description="Discovering what your community has to share."
               />
             </div>
           ) : errorMessage ? (

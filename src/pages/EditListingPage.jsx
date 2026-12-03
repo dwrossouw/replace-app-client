@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useCallback } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/auth.context";
 import service from "../services/index.services";
@@ -66,7 +66,7 @@ function EditListingPage() {
     }
   };
 
-  const getListingDetails = async () => {
+  const getListingDetails = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
     setOriginalListing(null);
@@ -153,11 +153,11 @@ function EditListingPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [listingId, loggedUser._id]);
 
   useEffect(() => {
     getListingDetails();
-  }, [listingId, loggedUser._id]);
+  }, [getListingDetails]);
 
   const handleUpdateListing = async (event) => {
     event.preventDefault();

@@ -1,5 +1,7 @@
 
-# RePlace
+![logo](./screenshots/replace-horizontal-forest.svg)
+
+
 
 ### We Have More When We Share.
 
@@ -12,6 +14,7 @@ sustainability, generosity and meaningful community connections.
 
 RePlace was developed as the final full-stack project for the Ironhack
 Web Development Bootcamp.
+[Deployed App Link](https://replace-phi.vercel.app/)
 
 ## Inspiration
 
@@ -175,6 +178,16 @@ providers, services and utility functions.
     ├── index.css         # Global styles and theme
     └── main.jsx          # Application entry point
 
+## Screenshots
+### Home Page Desktop View
+![HomePage Desktop View](/screenshots/RePlace-HomePage-Desktop.png)
+
+### Login Mobile View
+![HomePage Desktop View](/screenshots/RePlace-Login-Mobile.png)
+
+### Explore Page Mobile View
+![HomePage Desktop View](/screenshots/RePlace-ExplorePage-Mobile.png)
+
 ## Installation and Local Development
 
 ### Prerequisites
@@ -245,8 +258,8 @@ community, sustainability, trust and generosity.
 The application follows a mobile-first approach and adapts to larger
 screen sizes.
 
-### Colour Palette
-
+### Colour Palette 
+![Colour Palette](./screenshots/RePlace-ColourPalette.png)
 | Colour | Hex Code |
 | --- | --- |
 | Sage | `#78977A` |
@@ -254,6 +267,9 @@ screen sizes.
 | Terracotta | `#D67D5D` |
 | Warm Cream | `#FAF5EB` |
 | Charcoal | `#28332D` |
+
+
+
 
 ## Future Improvements
 
